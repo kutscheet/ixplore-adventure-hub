@@ -1,0 +1,2 @@
+- [x] Aangeleverde technologie-, lab- en toepassingsiconen koppelen zonder overige websitewijzigingen.
+- [x] Iconen en bestaande bediening controleren op desktop en klein scherm.
