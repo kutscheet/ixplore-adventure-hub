@@ -216,6 +216,7 @@ export function TechnologyPlanets({ chosen, onChange, onDone }: {
       <div className="pointer-events-none absolute inset-0 rounded-full border-2 border-dashed border-primary/25" aria-hidden />
 
       <div className="planet-orbit absolute inset-0">
+        <StarField />
         {techs.map((tech, index) => {
           const angle = index * (360 / techs.length);
           const active = tech.id === selectedId;
@@ -224,6 +225,7 @@ export function TechnologyPlanets({ chosen, onChange, onDone }: {
             <div key={tech.id} className="absolute left-1/2 top-1/2"
               style={{ transform: `rotate(${angle}deg) translateX(var(--orbit-radius)) rotate(${-angle}deg)` }}>
               <div className="planet-counter-orbit">
+                <PlanetRing half="back" index={index} />
                 <button type="button" onClick={() => setSelectedId(tech.id)} aria-pressed={active}
                   aria-label={`Bekijk ${tech.label}`}
                   className={`absolute left-0 top-0 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border-2 p-2 text-center transition-colors sm:h-24 sm:w-24 ${active ? "border-primary bg-secondary shadow-pop ring-4 ring-ix-yellow" : "border-border bg-card hover:border-primary"}`}>
@@ -231,6 +233,7 @@ export function TechnologyPlanets({ chosen, onChange, onDone }: {
                   <span className="font-display text-[11px] font-semibold leading-tight sm:text-xs">{tech.label}</span>
                   {isChosen && <span className="absolute right-0 top-0 grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-label="Gekozen">✓</span>}
                 </button>
+                <PlanetRing half="front" index={index} />
               </div>
             </div>
           );
@@ -312,6 +315,41 @@ function TechFlipCard({ tech }: { tech: (typeof techs)[number] }) {
           </div>
         </section>
       </div>
+    </div>
+  );
+}
+
+/** Dunne, schuine ring rond een planeet: achterste helft achter de bol, voorste helft ervoor. */
+function PlanetRing({ half, index }: { half: "back" | "front"; index: number }) {
+  const tone = index % 2 ? "text-ix-cyan" : "text-ix-purple";
+  return (
+    <svg viewBox="0 0 160 160" aria-hidden
+      className={`pointer-events-none absolute left-0 top-0 h-32 w-32 sm:h-40 sm:w-40 ${tone} ${half === "front" ? "z-10" : ""}`}
+      style={{ transform: `translate(-50%,-62%) rotate(${-18 + (index % 3) * 12}deg)` }}>
+      <ellipse cx="80" cy="80" rx="74" ry="16" fill="none" stroke="currentColor" strokeWidth="1.5"
+        strokeOpacity={half === "front" ? 0.55 : 0.3}
+        strokeDasharray={half === "front" ? "233 233" : "0 233 233"} pathLength={466} />
+    </svg>
+  );
+}
+
+const STARS: [number, number, number, number][] = [
+  // x%, y%, grootte(px), kleur 0=paars 1=blauw 2=lichtpaars
+  [8, 18, 7, 0], [18, 6, 4, 1], [30, 14, 5, 2], [70, 8, 6, 1], [86, 22, 4, 0], [94, 44, 6, 2],
+  [90, 70, 5, 1], [78, 92, 7, 0], [55, 97, 4, 2], [24, 88, 6, 1], [6, 66, 4, 2], [3, 40, 5, 1],
+  [22, 34, 3, 0], [76, 30, 3, 2], [80, 62, 4, 0], [20, 64, 3, 1], [42, 4, 3, 0], [62, 88, 3, 1],
+];
+const STAR_TONE = ["text-ix-purple/50", "text-ix-cyan/70", "text-primary/25"];
+
+function StarField() {
+  return (
+    <div className="pointer-events-none absolute inset-[-6%]" aria-hidden>
+      {STARS.map(([x, y, size, c], i) => (
+        <svg key={i} viewBox="0 0 10 10" className={`absolute ${STAR_TONE[c]}`}
+          style={{ left: `${x}%`, top: `${y}%`, width: size * 2, height: size * 2 }}>
+          <path d="M5 0 L6 4 L10 5 L6 6 L5 10 L4 6 L0 5 L4 4 Z" fill="currentColor" />
+        </svg>
+      ))}
     </div>
   );
 }
