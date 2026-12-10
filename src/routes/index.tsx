@@ -12,6 +12,7 @@ import etalageSky from "@/assets/ixperium-etalage-sky.jpg.asset.json";
 import type { Lab } from "@/lib/experience";
 import { AudioGuide } from "@/components/ix/AudioGuide";
 import tourBegin from "@/assets/ixperium-tour-begin.mp3.asset.json";
+import techPlaceholder from "@/assets/tech-placeholder.jpg.asset.json";
 import ushapeAudio from "@/assets/ushape-tour.mp3.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -236,18 +237,7 @@ export function TechnologyPlanets({ chosen, onChange, onDone }: {
         })}
       </div>
 
-      <section aria-live="polite" className="absolute left-1/2 top-1/2 z-10 flex aspect-square w-[68%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-primary bg-card p-3 text-center shadow-soft sm:w-[60%] sm:p-5">
-        <img src={technologyIcons[selected.id]} alt="" aria-hidden className="h-8 w-8 object-contain sm:h-14 sm:w-14" />
-        <h2 className="mt-1 font-display text-base font-bold leading-tight sm:mt-2 sm:text-2xl">{selected.label}</h2>
-        <p className="mt-2 hidden text-sm leading-snug text-muted-foreground sm:block">{selected.desc}</p>
-        <p className="mt-1 text-[10px] font-semibold text-muted-foreground sm:mt-3 sm:text-xs">Is dit relevant voor jullie?</p>
-        <div className="mt-1.5 flex w-full justify-center gap-2 sm:mt-3">
-          <button type="button" onClick={() => choose(true)} aria-label={`Ja, ${selected.label} is relevant`}
-            className="min-w-14 rounded-full bg-primary px-3 py-1.5 font-display text-sm font-semibold text-primary-foreground hover:opacity-90 sm:min-w-20 sm:px-4 sm:py-2 sm:text-base">Ja</button>
-          <button type="button" onClick={() => choose(false)} aria-label={`Nee, ${selected.label} is niet relevant`}
-            className="min-w-14 rounded-full border-2 border-primary px-3 py-1.5 font-display text-sm font-semibold hover:bg-muted sm:min-w-20 sm:px-4 sm:py-2 sm:text-base">Nee</button>
-        </div>
-      </section>
+      <TechFlipCard tech={selected} onChoose={choose} />
       </div>
 
       {done ? (
@@ -260,6 +250,61 @@ export function TechnologyPlanets({ chosen, onChange, onDone }: {
         </p>
       )}
     </>
+  );
+}
+
+/** Afbeelding per techniek; voeg hier later echte foto's toe, anders wordt de placeholder gebruikt. */
+const techImages: Partial<Record<TechId, string>> = {};
+
+function ChoiceButtons({ label, onChoose, light }: { label: string; onChoose: (relevant: boolean) => void; light?: boolean }) {
+  const stop = (e: React.MouseEvent, v: boolean) => { e.stopPropagation(); onChoose(v); };
+  return (
+    <div className="mt-1.5 flex w-full justify-center gap-2 sm:mt-3" style={{ transform: "translateZ(40px)" }}>
+      <button type="button" onClick={(e) => stop(e, true)} aria-label={`Ja, ${label} is relevant`}
+        className="min-w-14 rounded-full bg-primary px-3 py-1.5 font-display text-sm font-semibold text-primary-foreground hover:opacity-90 sm:min-w-20 sm:px-4 sm:py-2 sm:text-base">Ja</button>
+      <button type="button" onClick={(e) => stop(e, false)} aria-label={`Nee, ${label} is niet relevant`}
+        className={`min-w-14 rounded-full border-2 px-3 py-1.5 font-display text-sm font-semibold sm:min-w-20 sm:px-4 sm:py-2 sm:text-base ${light ? "border-primary-foreground bg-ix-purple-deep/60 text-primary-foreground hover:bg-ix-purple-deep/80" : "border-primary hover:bg-muted"}`}>Nee</button>
+    </div>
+  );
+}
+
+/** Centrale techniekkaart: voorkant info, achterkant foto. Draait om bij hover (of tik), met lichte 3D-kanteling op de muis. */
+function TechFlipCard({ tech, onChoose }: { tech: (typeof techs)[number]; onChoose: (relevant: boolean) => void }) {
+  const [flipped, setFlipped] = useState(false);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const canHover = () => typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches;
+  useEffect(() => setFlipped(false), [tech.id]);
+  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setTilt({ x: ((e.clientY - r.top) / r.height - 0.5) * -10, y: ((e.clientX - r.left) / r.width - 0.5) * 10 });
+  };
+  const face = "absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-full border-2 border-primary text-center shadow-soft [backface-visibility:hidden] [transform-style:preserve-3d]";
+  return (
+    <div className="absolute left-1/2 top-1/2 z-10 aspect-square w-[68%] -translate-x-1/2 -translate-y-1/2 sm:w-[60%]" style={{ perspective: 1000 }}
+      onMouseEnter={() => canHover() && setFlipped(true)}
+      onMouseLeave={() => { setFlipped(false); setTilt({ x: 0, y: 0 }); }}
+      onMouseMove={onMove}
+      onClick={() => !canHover() && setFlipped((f) => !f)}>
+      <div className="h-full w-full transition-transform duration-200 ease-out [transform-style:preserve-3d]" style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}>
+        <section aria-live="polite" data-testid="tech-card" data-flipped={flipped}
+          className="relative h-full w-full transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] [transform-style:preserve-3d]"
+          style={{ transform: `rotateY(${flipped ? 180 : 0}deg)` }}>
+          <div className={`${face} bg-card p-3 sm:p-5`} aria-hidden={flipped}>
+            <img src={technologyIcons[tech.id]} alt="" aria-hidden className="h-8 w-8 object-contain sm:h-14 sm:w-14" style={{ transform: "translateZ(30px)" }} />
+            <h2 className="mt-1 font-display text-base font-bold leading-tight sm:mt-2 sm:text-2xl" style={{ transform: "translateZ(25px)" }}>{tech.label}</h2>
+            <p className="mt-2 hidden text-sm leading-snug text-muted-foreground sm:block" style={{ transform: "translateZ(15px)" }}>{tech.desc}</p>
+            <p className="mt-1 text-[10px] font-semibold text-muted-foreground sm:mt-3 sm:text-xs">Is dit relevant voor jullie?</p>
+            {!flipped && <ChoiceButtons label={tech.label} onChoose={onChoose} />}
+          </div>
+          <div className={`${face} justify-end bg-ix-purple-deep p-4 sm:p-8`} style={{ transform: "rotateY(180deg)" }} aria-hidden={!flipped}>
+            <img src={techImages[tech.id] ?? techPlaceholder.url} alt={`${tech.label} in de praktijk`} className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-linear-to-t from-ix-purple-deep/85 via-transparent to-transparent" aria-hidden />
+            <p className="relative font-display text-sm font-bold text-primary-foreground sm:text-lg" style={{ transform: "translateZ(25px)" }}>{tech.label} in de praktijk</p>
+            {flipped && <ChoiceButtons label={tech.label} onChoose={onChoose} light />}
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }
 
