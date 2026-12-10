@@ -297,11 +297,13 @@ function TechFlipCard({ tech }: { tech: (typeof techs)[number] }) {
         <section aria-live="polite" data-testid="tech-card" data-flipped={flipped}
           className="relative h-full w-full transition-transform duration-[900ms] ease-in-out [transform-style:preserve-3d]"
           style={{ transform: `rotateY(${flipped ? 180 : 0}deg)` }}>
-          <div className={`${face} bg-card p-3 sm:p-5`} aria-hidden={flipped}>
-            <img src={technologyIcons[tech.id]} alt="" aria-hidden className="h-8 w-8 object-contain transition-transform duration-700 ease-out sm:h-14 sm:w-14" style={{ transform: `translateZ(${hovering ? 70 : 0}px)` }} />
+          <div className={`${face} border-[#7A3BA0] bg-[#662A88] p-3 text-white sm:p-5`} aria-hidden={flipped}>
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-soft ring-2 ring-ix-yellow transition-transform duration-700 ease-out sm:h-16 sm:w-16" style={{ transform: `translateZ(${hovering ? 70 : 0}px)` }}>
+              <img src={technologyIcons[tech.id]} alt="" aria-hidden className="h-8 w-8 object-contain sm:h-14 sm:w-14" />
+            </span>
             <h2 className="mt-1 font-display text-base font-bold leading-tight transition-transform duration-700 ease-out sm:mt-2 sm:text-2xl" style={{ transform: `translateZ(${hovering ? 50 : 0}px)` }}>{tech.label}</h2>
-            <p className="mt-2 hidden text-sm leading-snug text-muted-foreground transition-transform duration-700 ease-out sm:block" style={{ transform: `translateZ(${hovering ? 30 : 0}px)` }}>{tech.desc}</p>
-            <p className="mt-2 text-[10px] font-semibold text-primary sm:text-xs" style={{ transform: `translateZ(${hovering ? 20 : 0}px)` }}>Klik voor een foto ›</p>
+            <p className="mt-2 hidden text-sm leading-snug text-white transition-transform duration-700 ease-out sm:block" style={{ transform: `translateZ(${hovering ? 30 : 0}px)` }}>{tech.desc}</p>
+            <p className="mt-2 text-[10px] font-semibold text-white sm:text-xs" style={{ transform: `translateZ(${hovering ? 20 : 0}px)` }}>Klik voor een foto ›</p>
           </div>
           <div className={`${face} justify-end bg-ix-purple-deep p-4 sm:p-8`} style={{ transform: "rotateY(180deg)" }} aria-hidden={!flipped}>
             <img src={techImages[tech.id] ?? techPlaceholder.url} alt={`${tech.label} in de praktijk`} className="absolute inset-0 h-full w-full object-cover" />
