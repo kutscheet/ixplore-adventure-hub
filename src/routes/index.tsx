@@ -226,14 +226,14 @@ export function TechnologyPlanets({ chosen, onChange, onDone }: {
               style={{ transform: `rotate(${angle}deg) translateX(var(--orbit-radius)) rotate(${-angle}deg)` }}>
               <div className="planet-counter-orbit">
                 <PlanetRing half="back" index={index} />
-                <PlanetRing half="front" index={index} />
                 <button type="button" onClick={() => setSelectedId(tech.id)} aria-pressed={active}
                   aria-label={`Bekijk ${tech.label}`}
                   className={`absolute left-0 top-0 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border-2 p-2 text-center transition-colors sm:h-24 sm:w-24 ${active ? "border-primary bg-secondary shadow-pop ring-4 ring-ix-yellow" : "border-border bg-card hover:border-primary"}`}>
                   <img src={technologyIcons[tech.id]} alt="" aria-hidden className="h-9 w-9 object-contain sm:h-11 sm:w-11" />
-                  <span className="font-display text-[11px] font-semibold leading-tight sm:text-xs">{tech.label}</span>
+                  <span className="relative z-20 font-display text-[11px] font-semibold leading-tight [text-shadow:0_0_3px_var(--card),0_0_3px_var(--card)] sm:text-xs">{tech.label}</span>
                   {isChosen && <span className="absolute right-0 top-0 grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-label="Gekozen">✓</span>}
                 </button>
+                <PlanetRing half="front" index={index} />
               </div>
             </div>
           );
@@ -322,11 +322,22 @@ function TechFlipCard({ tech }: { tech: (typeof techs)[number] }) {
 /** Dunne, schuine ring rond een planeet: achterste helft achter de bol, voorste helft ervoor. */
 function PlanetRing({ half, index }: { half: "back" | "front"; index: number }) {
   const tone = index % 2 ? "text-ix-cyan" : "text-ix-purple";
+  const tilt = -18 + (index % 3) * 12;
   return (
     <svg viewBox="0 0 160 160" aria-hidden
-      className={`pointer-events-none absolute left-0 top-0 h-32 w-32 sm:h-40 sm:w-40 ${tone}`}
-      style={{ transform: `translate(-50%,-62%) rotate(${-18 + (index % 3) * 12}deg)` }}>
+      className={`pointer-events-none absolute left-0 top-0 h-32 w-32 sm:h-40 sm:w-40 ${tone}${half === "front" ? "z-10" : ""}`}
+      style={{ transform: `translate(-50%,-62%) rotate(${tilt}deg)` }}>
+      {half === "front" && (
+        <defs>
+          <mask id={`ring-mask-${index}`} maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
+            <rect width="160" height="160" fill="white" />
+            {/* Over de planeet zelf blijft de ring heel licht, zodat icoon en naam leesbaar blijven. */}
+            <circle cx={80 + 19 * Math.sin((tilt * Math.PI) / 180)} cy={80 + 19 * Math.cos((tilt * Math.PI) / 180)} r="49" fill="#333" />
+          </mask>
+        </defs>
+      )}
       <ellipse cx="80" cy="80" rx="74" ry="16" fill="none" stroke="currentColor" strokeWidth="1.5"
+        mask={half === "front" ? `url(#ring-mask-${index})` : undefined}
         strokeOpacity={half === "front" ? 0.55 : 0.3}
         strokeDasharray={half === "front" ? "233 233" : "0 233 233"} pathLength={466} />
     </svg>
