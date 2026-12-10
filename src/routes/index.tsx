@@ -226,6 +226,7 @@ export function TechnologyPlanets({ chosen, onChange, onDone }: {
               style={{ transform: `rotate(${angle}deg) translateX(var(--orbit-radius)) rotate(${-angle}deg)` }}>
               <div className="planet-counter-orbit">
                 <PlanetRing half="back" index={index} />
+                <PlanetRing half="front" index={index} />
                 <button type="button" onClick={() => setSelectedId(tech.id)} aria-pressed={active}
                   aria-label={`Bekijk ${tech.label}`}
                   className={`absolute left-0 top-0 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border-2 p-2 text-center transition-colors sm:h-24 sm:w-24 ${active ? "border-primary bg-secondary shadow-pop ring-4 ring-ix-yellow" : "border-border bg-card hover:border-primary"}`}>
@@ -233,7 +234,6 @@ export function TechnologyPlanets({ chosen, onChange, onDone }: {
                   <span className="font-display text-[11px] font-semibold leading-tight sm:text-xs">{tech.label}</span>
                   {isChosen && <span className="absolute right-0 top-0 grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-label="Gekozen">✓</span>}
                 </button>
-                <PlanetRing half="front" index={index} />
               </div>
             </div>
           );
@@ -324,7 +324,7 @@ function PlanetRing({ half, index }: { half: "back" | "front"; index: number }) 
   const tone = index % 2 ? "text-ix-cyan" : "text-ix-purple";
   return (
     <svg viewBox="0 0 160 160" aria-hidden
-      className={`pointer-events-none absolute left-0 top-0 h-32 w-32 sm:h-40 sm:w-40 ${tone} ${half === "front" ? "z-10" : ""}`}
+      className={`pointer-events-none absolute left-0 top-0 h-32 w-32 sm:h-40 sm:w-40 ${tone}`}
       style={{ transform: `translate(-50%,-62%) rotate(${-18 + (index % 3) * 12}deg)` }}>
       <ellipse cx="80" cy="80" rx="74" ry="16" fill="none" stroke="currentColor" strokeWidth="1.5"
         strokeOpacity={half === "front" ? 0.55 : 0.3}
