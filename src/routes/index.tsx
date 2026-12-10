@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { applicationIcon, labIcons, technologyIcons } from "@/lib/experience-icons";
 import {
   type Answers, type LabId, type TechId, emptyAnswers, techs, labs,
@@ -84,7 +84,7 @@ function Experience() {
       )}
       {s.step === "technologie" && (
         <QuestionShell n={4} title="Welke technologie trekt je aan?" sub="Optioneel — kies er zoveel als je wilt, of sla over. Onder elke technologie lees je kort wat het is en waarvoor je het gebruikt." onBack={back} onNext={next} canNext nextLabel={s.answers.techs.length ? "Maak mijn route" : "Overslaan"}>
-          <TechnologyPlanets chosen={s.answers.techs} onChange={(selected) => setA({ techs: selected })} />
+          <TechnologyPlanets chosen={s.answers.techs} onChange={(selected) => setA({ techs: selected })} onDone={next} />
         </QuestionShell>
       )}
       {s.step === "route" && <RouteStep answers={s.answers} onBack={back} onStart={(lab) => { set({ lab }); next(); }} />}
@@ -180,18 +180,38 @@ function QuestionShell({ n, title, sub, children, onBack, onNext, canNext, nextL
   );
 }
 
-function TechnologyPlanets({ chosen, onChange }: { chosen: TechId[]; onChange: (selected: TechId[]) => void }) {
+export function TechnologyPlanets({ chosen, onChange, onDone }: {
+  chosen: TechId[];
+  onChange: (selected: TechId[]) => void;
+  /** Gaat automatisch door naar "maak mijn route" zodra elke technologie is beantwoord. */
+  onDone: () => void;
+}) {
   const [selectedId, setSelectedId] = useState<TechId>(techs[0]!.id);
+  const [seen, setSeen] = useState<TechId[]>([]);
   const selected = techs.find((tech) => tech.id === selectedId)!;
+  const done = seen.length === techs.length;
+  const doneCb = useRef(onDone);
+  doneCb.current = onDone;
 
   const choose = (relevant: boolean) => {
     onChange(relevant ? [...new Set([...chosen, selectedId])] : chosen.filter((id) => id !== selectedId));
+    const nextSeen = seen.includes(selectedId) ? seen : [...seen, selectedId];
+    setSeen(nextSeen);
+    if (nextSeen.length === techs.length) return;
     const index = techs.findIndex((tech) => tech.id === selectedId);
     setSelectedId(techs[(index + 1) % techs.length]!.id);
   };
 
+  // Alle technieken langsgegaan -> even laten zien dat het compleet is, dan door naar de route.
+  useEffect(() => {
+    if (!done) return;
+    const t = setTimeout(() => doneCb.current(), 1200);
+    return () => clearTimeout(t);
+  }, [done]);
+
   return (
-    <div className="relative mx-auto aspect-square w-[min(72vw,540px)]" style={{ "--orbit-radius": "min(36vw,270px)" } as React.CSSProperties}>
+    <>
+      <div className="relative mx-auto aspect-square w-[min(72vw,540px)]" style={{ "--orbit-radius": "min(36vw,270px)" } as React.CSSProperties}>
       <div className="pointer-events-none absolute inset-0 rounded-full border-2 border-dashed border-primary/25" aria-hidden />
 
       <div className="planet-orbit absolute inset-0">
@@ -228,7 +248,18 @@ function TechnologyPlanets({ chosen, onChange }: { chosen: TechId[]; onChange: (
             className="min-w-14 rounded-full border-2 border-primary px-3 py-1.5 font-display text-sm font-semibold hover:bg-muted sm:min-w-20 sm:px-4 sm:py-2 sm:text-base">Nee</button>
         </div>
       </section>
-    </div>
+      </div>
+
+      {done ? (
+        <p role="status" className="mt-4 text-center font-display text-lg font-semibold text-primary sm:text-2xl">
+          Alle technologieën bekeken — ik maak je route…
+        </p>
+      ) : (
+        <p className="mt-4 text-center text-sm font-semibold text-muted-foreground">
+          {seen.length} van {techs.length} technologieën bekeken
+        </p>
+      )}
+    </>
   );
 }
 
