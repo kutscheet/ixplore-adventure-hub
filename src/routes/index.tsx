@@ -321,24 +321,12 @@ function TechFlipCard({ tech }: { tech: (typeof techs)[number] }) {
 
 /** Dunne, schuine ring rond een planeet: achterste helft achter de bol, voorste helft ervoor. */
 function PlanetRing({ half, index }: { half: "back" | "front"; index: number }) {
-  const tone = index % 2 ? "text-ix-cyan" : "text-ix-purple";
   const tilt = -18 + (index % 3) * 12;
   return (
     <svg viewBox="0 0 160 160" aria-hidden
-      className={`pointer-events-none absolute left-0 top-0 h-32 w-32 sm:h-40 sm:w-40 ${tone}${half === "front" ? "z-10" : ""}`}
+      className={`pointer-events-none absolute left-0 top-0 h-32 w-32 text-[#662A88] sm:h-40 sm:w-40 ${half === "front" ? "z-10" : ""}`}
       style={{ transform: `translate(-50%,-62%) rotate(${tilt}deg)` }}>
-      {half === "front" && (
-        <defs>
-          <mask id={`ring-mask-${index}`} maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
-            <rect width="160" height="160" fill="white" />
-            {/* Over de planeet zelf blijft de ring heel licht, zodat icoon en naam leesbaar blijven. */}
-            <circle cx={80 + 19 * Math.sin((tilt * Math.PI) / 180)} cy={80 + 19 * Math.cos((tilt * Math.PI) / 180)} r="49" fill="#333" />
-          </mask>
-        </defs>
-      )}
       <ellipse cx="80" cy="80" rx="74" ry="16" fill="none" stroke="currentColor" strokeWidth="1.5"
-        mask={half === "front" ? `url(#ring-mask-${index})` : undefined}
-        strokeOpacity={half === "front" ? 0.55 : 0.3}
         strokeDasharray={half === "front" ? "233 233" : "0 233 233"} pathLength={466} />
     </svg>
   );
