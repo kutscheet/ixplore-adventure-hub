@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildRoute, emptyAnswers } from "./experience";
+import { buildRoute, emptyAnswers, labs } from "./experience";
 
 describe("buildRoute", () => {
   it("puts the robotics lab first for staff shortage + robotics", () => {
@@ -12,5 +12,10 @@ describe("buildRoute", () => {
   });
   it("always includes all four labs", () => {
     expect(buildRoute(emptyAnswers)).toHaveLength(4);
+  });
+  it("places U-Shape robotarm in the middle and instructions on the right without renumbering", () => {
+    const spots = labs.find((lab) => lab.id === "ushape")?.hotspots;
+    expect(spots?.[1]).toMatchObject({ id: "ushape-robotarm", yaw: 0, pitch: 2 });
+    expect(spots?.[2]).toMatchObject({ id: "screens", yaw: 55, pitch: -8 });
   });
 });
