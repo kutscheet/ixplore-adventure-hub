@@ -119,7 +119,9 @@ function Welcome({ onStart }: { onStart: () => void }) {
           <p className="mt-8 max-w-xl text-lg opacity-90 sm:text-xl">
             Beantwoord vier korte vragen. Daarna stap je in onze labs en zie je per technologie wat het voor jouw bedrijf betekent.
           </p>
-          <InteractiveHoverButton onClick={onStart} text="Start mijn ontdekking" tone="yellow" className="mt-10 px-10 py-5 font-display text-2xl font-semibold shadow-pop" />
+          <button onClick={onStart} className="mt-10 rounded-full bg-ix-yellow px-10 py-5 font-display text-2xl font-semibold text-ix-purple-deep shadow-pop transition hover:-translate-y-1">
+            Start mijn ontdekking →
+          </button>
         </div>
         <p className="relative z-10 text-sm opacity-90">iXperium – Centre of Expertise · ± 6 minuten · werkt met muis, touch en VR-bril</p>
       </div>
@@ -172,7 +174,9 @@ function QuestionShell({ n, title, sub, children, onBack, onNext, canNext, nextL
       {children}
       <div className="mt-10 flex justify-between">
         <button onClick={onBack} className="rounded-full px-6 py-3 font-semibold hover:bg-muted">← Terug</button>
-        <InteractiveHoverButton disabled={!canNext} onClick={onNext} text={nextLabel} className="px-8 py-4 font-display text-xl font-normal shadow-pop disabled:opacity-40" />
+        <button disabled={!canNext} onClick={onNext} className="rounded-full bg-primary px-8 py-4 font-display text-xl text-primary-foreground shadow-pop transition enabled:hover:-translate-y-0.5 disabled:opacity-40">
+          {nextLabel} →
+        </button>
       </div>
     </main>
   );
@@ -603,7 +607,9 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
               {auto ? "❚❚ Pauze" : "▶ Auto"}
             </button>
             <span className="hidden px-2 text-sm font-semibold text-muted-foreground sm:inline">{pos + 1}/{stops.length}</span>
-            <InteractiveHoverButton onClick={() => go(1)} disabled={pos === stops.length - 1} text={stop?.kind === "outro" && nextLab ? "Naar volgend lab" : "Volgende"} className="px-5 py-2 font-display disabled:opacity-40" />
+            <button onClick={() => go(1)} disabled={pos === stops.length - 1} className="rounded-full bg-primary px-5 py-2 font-display text-primary-foreground disabled:opacity-40">
+              {stop?.kind === "outro" && nextLab ? "Naar volgend lab →" : "Volgende →"}
+            </button>
           </div>
         )}
 
