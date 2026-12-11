@@ -29,4 +29,3 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 - Keep supplied technology, lab and application icon mappings in `src/lib/experience-icons.ts`; exact identifiers prevent icons from appearing on unrelated items.
-- Use the shared InteractiveHoverButton built on the design-system Button for selected discovery CTAs; scoped CSS keeps animation changes from affecting other controls.

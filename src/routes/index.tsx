@@ -14,7 +14,6 @@ import { AudioGuide } from "@/components/ix/AudioGuide";
 import tourBegin from "@/assets/ixperium-tour-begin.mp3.asset.json";
 import techPlaceholder from "@/assets/tech-placeholder.jpg.asset.json";
 import ushapeAudio from "@/assets/ushape-tour.mp3.asset.json";
-import { InteractiveHoverButton } from "@/components/ix/InteractiveHoverButton";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -409,7 +408,7 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
         </ol>
         <div className="mt-10 flex justify-between">
           <button onClick={onBack} className="rounded-full px-6 py-3 font-semibold hover:bg-primary-foreground/10">← Terug</button>
-          <InteractiveHoverButton onClick={() => { const first = route[0]; if (first) onStart(first.lab.id); }} text="Stap de 360°-tour in" tone="yellow" className="px-8 py-4 font-display text-xl font-semibold" />
+          <button onClick={() => onStart(route[0]!.lab.id)} className="rounded-full bg-ix-yellow px-8 py-4 font-display text-xl font-semibold text-ix-purple-deep hover:-translate-y-0.5">Stap de 360°-tour in →</button>
         </div>
       </section>
     </main>
@@ -741,7 +740,7 @@ function Collaborate({ state, onBack, onRestart }: { state: State; onBack: () =>
           <label className="block"><span className="mb-1 block font-semibold">Bericht</span>
             <textarea rows={3} className={field} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></label>
         </div>
-        <InteractiveHoverButton type="submit" text="Verstuur aanvraag" className="mt-6 w-full py-4 font-display text-xl font-normal" />
+        <button type="submit" className="mt-6 w-full rounded-full bg-primary py-4 font-display text-xl text-primary-foreground hover:opacity-90">Verstuur aanvraag →</button>
         <div className="mt-4 flex justify-between text-sm">
           <button type="button" onClick={onBack} className="font-semibold hover:underline">← Terug naar de labs</button>
           <button type="button" onClick={onRestart} className="font-semibold hover:underline">↺ Opnieuw beginnen</button>
