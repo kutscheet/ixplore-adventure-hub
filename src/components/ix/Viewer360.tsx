@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Lab } from "@/lib/experience";
-import { PANORAMA_FILL, panoramaDimensions } from "@/lib/panorama";
+import { PANORAMA_FILL, panoramaDimensions, panoramaPadding } from "@/lib/panorama";
 
 interface Props {
   lab: Lab;
@@ -95,11 +95,28 @@ export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
     setPanoramaState("loading");
     image.onload = () => {
       if (cancelled) return;
-      const wall = panoramaDimensions(image.naturalWidth, image.naturalHeight);
-      const texture = new THREE.Texture(image);
+      let textureSource: HTMLImageElement | HTMLCanvasElement = image;
+      if (lab.id === "ushape") {
+        const padding = panoramaPadding(image.naturalWidth, image.naturalHeight);
+        const canvas = document.createElement("canvas");
+        canvas.width = padding.width;
+        canvas.height = padding.height;
+        const ctx = canvas.getContext("2d")!;
+        // Alleen de opvulling wordt vervaagd; de echte foto wordt daarna
+        // op de oorspronkelijke grootte scherp in het midden getekend.
+        const blur = Math.round(canvas.width / 40);
+        ctx.filter = `blur(${blur}px)`;
+        ctx.drawImage(image, -blur * 2, -blur * 2, canvas.width + blur * 4, canvas.height + blur * 4);
+        ctx.filter = "none";
+        ctx.drawImage(image, 0, padding.photoY, padding.width, padding.photoHeight);
+        textureSource = canvas;
+      }
+      const wall = panoramaDimensions(textureSource.width, textureSource.height);
+      const texture = new THREE.Texture(textureSource);
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.needsUpdate = true;
-      const geometry = new THREE.CylinderGeometry(wall.radius, wall.radius, wall.height, 256, 1, true, 0, wall.arc);
+      const arc = lab.id === "ushape" ? Math.PI * 2 : wall.arc;
+      const geometry = new THREE.CylinderGeometry(wall.radius, wall.radius, wall.height * arc / wall.arc, 256, 1, true, 0, arc);
       geometry.scale(-1, 1, 1);
       const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.FrontSide });
       mesh = new THREE.Mesh(geometry, material);

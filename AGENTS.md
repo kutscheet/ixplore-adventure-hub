@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 - Keep supplied technology, lab and application icon mappings in `src/lib/experience-icons.ts`; exact identifiers prevent icons from appearing on unrelated items.
 - Render lab panoramas as one disposable cylindrical photo mesh with aspect-preserving dimensions from `src/lib/panorama.ts`, over a photo-free white sky; cancel pending image loads on lab changes to prevent stale or mixed photos.
+- For U-Shape only, prepare a canvas texture with the sharp source centered at its original proportions and blurred source-derived padding, matching the startpoint treatment without changing the asset or other labs.
