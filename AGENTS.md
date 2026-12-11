@@ -29,3 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 - Keep supplied technology, lab and application icon mappings in `src/lib/experience-icons.ts`; exact identifiers prevent icons from appearing on unrelated items.
+- Render lab panoramas as one disposable cylindrical photo mesh with aspect-preserving dimensions from `src/lib/panorama.ts`, over a photo-free white sky; cancel pending image loads on lab changes to prevent stale or mixed photos.

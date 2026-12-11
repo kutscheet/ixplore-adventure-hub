@@ -1,2 +1,4 @@
 - [x] Aangeleverde technologie-, lab- en toepassingsiconen koppelen zonder overige websitewijzigingen.
 - [x] Iconen en bestaande bediening controleren op desktop en klein scherm.
+- [x] Panorama’s op ronde wanden met oorspronkelijke verhoudingen en witte opvulling weergeven.
+- [x] U-Shape en alle andere ruimtes in de preview controleren, inclusief wisselen en rondkijken.

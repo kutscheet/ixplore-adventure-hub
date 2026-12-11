@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Lab } from "@/lib/experience";
+import { PANORAMA_FILL, panoramaDimensions } from "@/lib/panorama";
 
 interface Props {
   lab: Lab;
@@ -21,6 +22,8 @@ export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
   const [fade, setFade] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+  const three = useRef<any>(null);
+  const [panoramaState, setPanoramaState] = useState("loading");
   const cb = useRef(onHotspot);
   cb.current = onHotspot;
 
@@ -28,9 +31,10 @@ export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
     let cancelled = false;
     import("aframe").then(() => {
       if (cancelled || !host.current) return;
+      three.current = (window as any).AFRAME.THREE;
       host.current.innerHTML = `
         <a-scene embedded vr-mode-ui="enabled: true" loading-screen="enabled: false" renderer="colorManagement: true" device-orientation-permission-ui="enabled: false">
-          <a-sky id="ix-sky" rotation="0 -90 0"></a-sky>
+          <a-sky id="ix-sky" color="${PANORAMA_FILL}"></a-sky>
           <a-entity id="ix-hotspots"></a-entity>
           <a-entity camera look-controls="reverseMouseDrag: true; touchEnabled: true" position="0 0 0"></a-entity>
           <a-entity cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .ix-hot"></a-entity>
@@ -77,24 +81,56 @@ export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
     return () => clearTimeout(t);
   }, [lab.id, ready]);
 
-  // Van bron wisselen op een bestaande bol laat A-Frame soms de oude textuur
-  // tonen, dus voor elk lab een verse bol met de eigen panoramafoto.
+  // Eén eigen fotowand per ruimte. Geen foto op de achtergrondbol, en oude
+  // of nog ladende foto's worden bij een wissel volledig opgeruimd.
   useEffect(() => {
     if (!ready || !host.current) return;
-    const scene = host.current.querySelector("a-scene");
-    if (!scene) return;
-    const old = scene.querySelector("#ix-sky");
-    const sky = document.createElement("a-sky");
-    sky.id = "ix-sky";
-    sky.setAttribute("rotation", "0 -90 0");
-    sky.setAttribute("src", lab.pano);
-    scene.insertBefore(sky, scene.firstChild);
-    old?.remove();
+    const scene = host.current.querySelector("a-scene") as any;
+    const THREE = three.current;
+    if (!scene || !THREE) return;
+    let cancelled = false;
+    let mesh: any = null;
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    setPanoramaState("loading");
+    image.onload = () => {
+      if (cancelled) return;
+      const wall = panoramaDimensions(image.naturalWidth, image.naturalHeight);
+      const texture = new THREE.Texture(image);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.needsUpdate = true;
+      const geometry = new THREE.CylinderGeometry(wall.radius, wall.radius, wall.height, 256, 1, true, 0, wall.arc);
+      geometry.scale(-1, 1, 1);
+      const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.FrontSide });
+      mesh = new THREE.Mesh(geometry, material);
+      mesh.name = "ix-panorama";
+      mesh.userData = { source: lab.pano, width: image.naturalWidth, height: image.naturalHeight };
+      // De witte aansluiting ligt achter de beginrichting van de camera.
+      mesh.rotation.y = 0;
+      scene.object3D.add(mesh);
+      setPanoramaState("loaded");
+    };
+    image.onerror = () => { if (!cancelled) setPanoramaState("error"); };
+    image.src = lab.pano;
+    return () => {
+      cancelled = true;
+      image.onload = null;
+      image.onerror = null;
+      if (mesh) {
+        scene.object3D.remove(mesh);
+        mesh.geometry.dispose();
+        mesh.material.map.dispose();
+        mesh.material.dispose();
+      }
+    };
   }, [ready, lab.pano]);
 
   useEffect(() => {
     if (!ready || !host.current) return;
     const group = host.current.querySelector("#ix-hotspots")!;
+    // A-Frame moet ieder oud punt loskoppelen voordat de nieuwe punten komen.
+    // innerHTML vervangen kan oude 3D-objecten achterlaten naast hun opvolgers.
+    while (group.firstChild) group.removeChild(group.firstChild);
     group.innerHTML = lab.hotspots
       .map((h, i) => {
         const on = h.id === activeId;
@@ -116,12 +152,12 @@ export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
   }, [ready, lab, activeId, visited]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-ix-purple-deep" data-scene-ready={ready ? "" : undefined}>
+    <div className="relative h-full w-full overflow-hidden bg-white" data-scene-ready={ready ? "" : undefined} data-panorama-state={panoramaState} data-panorama-source={lab.pano}>
       <div ref={host} className="absolute inset-0 [&_a-scene]:h-full [&_a-scene]:w-full" />
-      <div className={`pointer-events-none absolute inset-0 bg-ix-purple-deep transition-opacity duration-700 ${fade ? "opacity-100" : "opacity-0"}`} />
-      {!ready && (
-        <div className="absolute inset-0 grid place-items-center font-display text-2xl text-primary-foreground">
-          360° omgeving laden…
+      <div className={`pointer-events-none absolute inset-0 bg-white transition-opacity duration-700 ${fade ? "opacity-100" : "opacity-0"}`} data-panorama-transition={fade ? "active" : "done"} />
+      {(!ready || panoramaState !== "loaded") && (
+        <div role="status" className="pointer-events-none absolute inset-0 grid place-items-center font-display text-2xl text-primary">
+          {panoramaState === "error" ? "Panoramafoto kon niet worden geladen." : "360° omgeving laden…"}
         </div>
       )}
     </div>
