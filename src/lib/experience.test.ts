@@ -13,9 +13,10 @@ describe("buildRoute", () => {
   it("always includes all four labs", () => {
     expect(buildRoute(emptyAnswers)).toHaveLength(4);
   });
-  it("places U-Shape robotarm in the middle and instructions on the right without renumbering", () => {
+  it("puts U-Shape instructions left as 1, twin right as 2 and robotarm middle as 3", () => {
     const spots = labs.find((lab) => lab.id === "ushape")?.hotspots;
-    expect(spots?.[1]).toMatchObject({ id: "ushape-robotarm", yaw: 0, pitch: 2 });
-    expect(spots?.[2]).toMatchObject({ id: "screens", yaw: 55, pitch: -8 });
+    expect(spots?.[0]).toMatchObject({ id: "screens", yaw: -55, pitch: -8 });
+    expect(spots?.[1]).toMatchObject({ id: "ushape-twin", yaw: 55, pitch: -6 });
+    expect(spots?.[2]).toMatchObject({ id: "ushape-robotarm", yaw: 0, pitch: 2 });
   });
 });
