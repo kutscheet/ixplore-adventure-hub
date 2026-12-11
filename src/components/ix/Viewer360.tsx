@@ -77,9 +77,23 @@ export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
     return () => clearTimeout(t);
   }, [lab.id, ready]);
 
+  // Van bron wisselen op een bestaande bol laat A-Frame soms de oude textuur
+  // tonen, dus voor elk lab een verse bol met de eigen panoramafoto.
   useEffect(() => {
     if (!ready || !host.current) return;
-    host.current.querySelector("#ix-sky")?.setAttribute("src", lab.pano);
+    const scene = host.current.querySelector("a-scene");
+    if (!scene) return;
+    const old = scene.querySelector("#ix-sky");
+    const sky = document.createElement("a-sky");
+    sky.id = "ix-sky";
+    sky.setAttribute("rotation", "0 -90 0");
+    sky.setAttribute("src", lab.pano);
+    scene.insertBefore(sky, scene.firstChild);
+    old?.remove();
+  }, [ready, lab.pano]);
+
+  useEffect(() => {
+    if (!ready || !host.current) return;
     const group = host.current.querySelector("#ix-hotspots")!;
     group.innerHTML = lab.hotspots
       .map((h, i) => {
