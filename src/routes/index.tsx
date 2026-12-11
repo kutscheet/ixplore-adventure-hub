@@ -14,6 +14,7 @@ import { AudioGuide } from "@/components/ix/AudioGuide";
 import tourBegin from "@/assets/ixperium-tour-begin.mp3.asset.json";
 import techPlaceholder from "@/assets/tech-placeholder.jpg.asset.json";
 import ushapeAudio from "@/assets/ushape-tour.mp3.asset.json";
+import { InteractiveHoverButton } from "@/components/ix/InteractiveHoverButton";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -118,9 +119,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
           <p className="mt-8 max-w-xl text-lg opacity-90 sm:text-xl">
             Beantwoord vier korte vragen. Daarna stap je in onze labs en zie je per technologie wat het voor jouw bedrijf betekent.
           </p>
-          <button onClick={onStart} className="mt-10 rounded-full bg-ix-yellow px-10 py-5 font-display text-2xl font-semibold text-ix-purple-deep shadow-pop transition hover:-translate-y-1">
-            Start mijn ontdekking →
-          </button>
+          <InteractiveHoverButton onClick={onStart} text="Start mijn ontdekking" tone="yellow" className="mt-10 px-10 py-5 font-display text-2xl font-semibold shadow-pop" />
         </div>
         <p className="relative z-10 text-sm opacity-90">iXperium – Centre of Expertise · ± 6 minuten · werkt met muis, touch en VR-bril</p>
       </div>
@@ -173,9 +172,7 @@ function QuestionShell({ n, title, sub, children, onBack, onNext, canNext, nextL
       {children}
       <div className="mt-10 flex justify-between">
         <button onClick={onBack} className="rounded-full px-6 py-3 font-semibold hover:bg-muted">← Terug</button>
-        <button disabled={!canNext} onClick={onNext} className="rounded-full bg-primary px-8 py-4 font-display text-xl text-primary-foreground shadow-pop transition enabled:hover:-translate-y-0.5 disabled:opacity-40">
-          {nextLabel} →
-        </button>
+        <InteractiveHoverButton disabled={!canNext} onClick={onNext} text={nextLabel} className="px-8 py-4 font-display text-xl font-normal shadow-pop disabled:opacity-40" />
       </div>
     </main>
   );
@@ -408,7 +405,7 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
         </ol>
         <div className="mt-10 flex justify-between">
           <button onClick={onBack} className="rounded-full px-6 py-3 font-semibold hover:bg-primary-foreground/10">← Terug</button>
-          <button onClick={() => onStart(route[0]!.lab.id)} className="rounded-full bg-ix-yellow px-8 py-4 font-display text-xl font-semibold text-ix-purple-deep hover:-translate-y-0.5">Stap de 360°-tour in →</button>
+          <InteractiveHoverButton onClick={() => { const first = route[0]; if (first) onStart(first.lab.id); }} text="Stap de 360°-tour in" tone="yellow" className="px-8 py-4 font-display text-xl font-semibold" />
         </div>
       </section>
     </main>
@@ -606,9 +603,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
               {auto ? "❚❚ Pauze" : "▶ Auto"}
             </button>
             <span className="hidden px-2 text-sm font-semibold text-muted-foreground sm:inline">{pos + 1}/{stops.length}</span>
-            <button onClick={() => go(1)} disabled={pos === stops.length - 1} className="rounded-full bg-primary px-5 py-2 font-display text-primary-foreground disabled:opacity-40">
-              {stop?.kind === "outro" && nextLab ? "Naar volgend lab →" : "Volgende →"}
-            </button>
+            <InteractiveHoverButton onClick={() => go(1)} disabled={pos === stops.length - 1} text={stop?.kind === "outro" && nextLab ? "Naar volgend lab" : "Volgende"} className="px-5 py-2 font-display disabled:opacity-40" />
           </div>
         )}
 
@@ -740,7 +735,7 @@ function Collaborate({ state, onBack, onRestart }: { state: State; onBack: () =>
           <label className="block"><span className="mb-1 block font-semibold">Bericht</span>
             <textarea rows={3} className={field} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></label>
         </div>
-        <button type="submit" className="mt-6 w-full rounded-full bg-primary py-4 font-display text-xl text-primary-foreground hover:opacity-90">Verstuur aanvraag →</button>
+        <InteractiveHoverButton type="submit" text="Verstuur aanvraag" className="mt-6 w-full py-4 font-display text-xl font-normal" />
         <div className="mt-4 flex justify-between text-sm">
           <button type="button" onClick={onBack} className="font-semibold hover:underline">← Terug naar de labs</button>
           <button type="button" onClick={onRestart} className="font-semibold hover:underline">↺ Opnieuw beginnen</button>
