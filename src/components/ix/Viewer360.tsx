@@ -172,6 +172,18 @@ export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
     <div className="relative h-full w-full overflow-hidden bg-white" data-scene-ready={ready ? "" : undefined} data-panorama-state={panoramaState} data-panorama-source={lab.pano}>
       <div ref={host} className="absolute inset-0 [&_a-scene]:h-full [&_a-scene]:w-full" />
       <div className={`pointer-events-none absolute inset-0 bg-white transition-opacity duration-700 ${fade ? "opacity-100" : "opacity-0"}`} data-panorama-transition={fade ? "active" : "done"} />
+      {ready && panoramaState === "loaded" && (
+        <svg
+          role="img"
+          aria-label="Kijk 360 graden rond door met je muis te slepen"
+          viewBox="0 0 680 200"
+          className="pointer-events-none absolute -bottom-0.5 left-1/2 h-auto w-[90%] max-w-[680px] -translate-x-1/2 text-white"
+        >
+          <path d="M 20 200 C 20 -40 660 -40 660 200" fill="none" stroke="currentColor" strokeWidth="3" />
+          <circle cx="340" cy="20" r="18" fill="currentColor" />
+          <path d="M 46 157 L 53 124 L 77 145 Z M 634 157 L 627 124 L 603 145 Z" fill="currentColor" />
+        </svg>
+      )}
       {(!ready || panoramaState !== "loaded") && (
         <div role="status" className="pointer-events-none absolute inset-0 grid place-items-center font-display text-2xl text-primary">
           {panoramaState === "error" ? "Panoramafoto kon niet worden geladen." : "360° omgeving laden…"}
