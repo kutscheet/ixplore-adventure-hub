@@ -21,9 +21,6 @@ function place(yaw: number, pitch: number) {
 export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
   const [fade, setFade] = useState(false);
   const host = useRef<HTMLDivElement>(null);
-  const cueDot = useRef<SVGCircleElement>(null);
-  const cueLeft = useRef<SVGGElement>(null);
-  const cueRight = useRef<SVGGElement>(null);
   const [ready, setReady] = useState(false);
   const three = useRef<any>(null);
   const [panoramaState, setPanoramaState] = useState("loading");
@@ -54,32 +51,6 @@ export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
       if (host.current) host.current.innerHTML = "";
     };
   }, []);
-
-  // De markeringen volgen de echte kijkrichting, nooit een eigen animatie.
-  useEffect(() => {
-    if (!ready || panoramaState !== "loaded") return;
-    let raf = 0;
-    let previousYaw: number | undefined;
-    const update = () => {
-      const cam = host.current?.querySelector("[camera]") as any;
-      const yaw = cam?.components?.["look-controls"]?.yawObject?.rotation.y;
-      if (typeof yaw === "number" && yaw !== previousYaw) {
-        previousYaw = yaw;
-        const angle = -yaw;
-        cueDot.current?.setAttribute("cx", String(340 + 320 * Math.sin(angle)));
-        cueDot.current?.setAttribute("cy", String(200 - 180 * Math.cos(angle)));
-        for (const [ref, offset, direction] of [[cueLeft, -1.15, 180], [cueRight, 1.15, 0]] as const) {
-          const a = angle + offset;
-          const x = 340 + 320 * Math.sin(a), y = 200 - 180 * Math.cos(a);
-          const tangent = Math.atan2(180 * Math.sin(a), 320 * Math.cos(a)) * 180 / Math.PI;
-          ref.current?.setAttribute("transform", `translate(${x} ${y}) rotate(${tangent + direction})`);
-        }
-      }
-      raf = requestAnimationFrame(update);
-    };
-    raf = requestAnimationFrame(update);
-    return () => cancelAnimationFrame(raf);
-  }, [ready, panoramaState]);
 
   // Vloeiend draaien van de camera naar een focuspunt (gids-modus)
   useEffect(() => {
@@ -201,23 +172,6 @@ export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
     <div className="relative h-full w-full overflow-hidden bg-white" data-scene-ready={ready ? "" : undefined} data-panorama-state={panoramaState} data-panorama-source={lab.pano}>
       <div ref={host} className="absolute inset-0 [&_a-scene]:h-full [&_a-scene]:w-full" />
       <div className={`pointer-events-none absolute inset-0 bg-white transition-opacity duration-700 ${fade ? "opacity-100" : "opacity-0"}`} data-panorama-transition={fade ? "active" : "done"} />
-      {ready && panoramaState === "loaded" && (
-        <svg
-          role="img"
-          aria-label="Kijk 360 graden rond door met je muis te slepen"
-          viewBox="0 0 680 200"
-          className="pointer-events-none absolute -bottom-0.5 left-1/2 h-auto w-[90%] max-w-[680px] -translate-x-1/2 text-white drop-shadow-sm"
-        >
-          <path d="M 20 200 A 320 180 0 0 1 660 200" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-          <circle ref={cueDot} data-testid="look-around-dot" cx="340" cy="20" r="11" fill="currentColor" />
-          <g ref={cueLeft}>
-            <path d="M -12 -10 L 0 0 L -12 10" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-          <g ref={cueRight}>
-            <path d="M -12 -10 L 0 0 L -12 10" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-        </svg>
-      )}
       {(!ready || panoramaState !== "loaded") && (
         <div role="status" className="pointer-events-none absolute inset-0 grid place-items-center font-display text-2xl text-primary">
           {panoramaState === "error" ? "Panoramafoto kon niet worden geladen." : "360° omgeving laden…"}

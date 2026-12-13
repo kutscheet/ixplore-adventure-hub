@@ -4,4 +4,4 @@
 - [x] U-Shape en alle andere ruimtes in de preview controleren, inclusief wisselen en rondkijken.
 - [x] U-Shape dezelfde zachte opvulling geven als het startpunt, zonder de foto te vervangen.
 - [x] Startpunt en U-Shape in de preview vergelijken.
-- [x] Verfijnde rondkijk-aanduiding controleren: stip en pijlen volgen het rondkijken met de muis.
+- [x] Alleen de rondkijk-aanduiding verwijderen en de tour controleren.
