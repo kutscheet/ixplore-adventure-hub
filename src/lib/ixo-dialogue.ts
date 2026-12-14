@@ -6,7 +6,7 @@ export const IXO_QUESTIONS = {
   company: "Om te beginnen: hoe heet jouw bedrijf?",
   products: "Wat maakt of produceert jouw bedrijf? En welke werkzaamheden spelen daarbij een belangrijke rol?",
   challenge: "Waar lopen jullie momenteel tegenaan binnen het bedrijf? Denk bijvoorbeeld aan productieprocessen, personeelstekorten, efficiëntie of kwaliteitscontrole.",
-  technology: "Zijn er bepaalde technologieën waar je nieuwsgierig naar bent of die je graag beter zou willen leren kennen? Denk bijvoorbeeld aan robotica, kunstmatige intelligentie, VR, AR, 3D-printen of Digital Twins.",
+  technology: "Zijn er bepaalde technologieën waar je nieuwsgierig naar bent of die je graag beter zou willen leren kennen?",
 } as const;
 
 export const IXO_ROUTE = "Op basis van jouw antwoorden heb ik een persoonlijke ontdekkingstocht samengesteld! Ik heb een aantal technologieën geselecteerd die aansluiten bij jullie werkzaamheden en uitdagingen. Hieronder zie je alvast een overzicht van wat je kunt verwachten. Klaar om te ontdekken wat er mogelijk is?";
