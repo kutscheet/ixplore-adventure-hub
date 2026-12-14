@@ -232,9 +232,9 @@
   pointer-events: auto;
   border: 2px solid var(--primary);
   border-radius: var(--radius-xl);
-  background: var(--card);
+  background: var(--ix-yellow);
   padding: 1rem;
-  color: var(--card-foreground);
+  color: var(--ix-purple-deep);
   box-shadow: var(--shadow-soft);
   font-size: .875rem;
   line-height: 1.55;
