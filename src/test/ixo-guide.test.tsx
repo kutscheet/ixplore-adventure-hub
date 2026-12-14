@@ -72,7 +72,7 @@ describe("iXo-gids", () => {
     expect(speak).toHaveBeenCalledTimes(1);
   });
 
-  it("beweegt alleen de ogen subtiel en kijkt na stilstand weer naar voren", () => {
+  it("beweegt de ogen en kantelt beperkt zonder zijn vaste plek te verplaatsen", () => {
     vi.useFakeTimers();
     vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
       matches: !query.includes("reduce)"), media: query, onchange: null,
@@ -92,8 +92,11 @@ describe("iXo-gids", () => {
     expect(pupilPosition).toContain(`translate(${x} `);
     expect(guide.style.transform).toBe("");
     expect(guide.style.getPropertyValue("--ixo-side")).toBe("");
+    expect(parseFloat(guide.style.getPropertyValue("--ixo-yaw"))).toBeGreaterThan(0);
+    expect(parseFloat(guide.style.getPropertyValue("--ixo-yaw"))).toBeLessThanOrEqual(5);
     act(() => vi.advanceTimersByTime(3500));
     expect(Math.abs(parseFloat(guide.style.getPropertyValue("--ixo-eye-x")))).toBeLessThan(0.02);
+    expect(Math.abs(parseFloat(guide.style.getPropertyValue("--ixo-yaw")))).toBeLessThan(0.025);
   });
 
   it("reageert niet op de cursor bij verminderde beweging", () => {
@@ -106,5 +109,6 @@ describe("iXo-gids", () => {
     Object.assign(event, { pointerType: "mouse", clientX: 1000, clientY: 500 });
     fireEvent(window, event);
     expect(container.querySelector<HTMLDivElement>(".ixo-guide")!.style.getPropertyValue("--ixo-eye-x")).toBe("");
+    expect(container.querySelector<HTMLDivElement>(".ixo-guide")!.style.getPropertyValue("--ixo-yaw")).toBe("");
   });
 });

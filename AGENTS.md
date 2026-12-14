@@ -36,5 +36,5 @@ use the editor.
 - Keep RouteLoading as a transient technology-to-route transition in Experience, not a persisted step; all forward paths share it without changing the route calculation or direct tour.
 - Share presentation-only card tilt handlers in `src/lib/card-tilt.ts`; scoped CSS provides gentle automatic drift and mouse tilt, with all card motion disabled for reduced motion.
 - Measure the corner IxoGuide height with ResizeObserver and use it in viewport-relative bottom positioning so the entire guide stays visible as images load and screens resize.
-- IxoGuide uses a still frame of the supplied character with a separate SVG pupil layer; only bounded pupils follow mouse movement and reset after idle, preserving the character position and reduced motion.
+- IxoGuide uses the supplied still character and SVG pupils; shared easing drives bounded pupil motion and inner-character tilt, while outer idle float preserves layout and disables all motion for reduced motion.
 - Keep the same IxoGuide instance through technology, RouteLoading and route; focus the loading heading once with preventScroll to avoid animation resets and scroll jumps.

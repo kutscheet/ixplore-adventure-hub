@@ -218,7 +218,11 @@
 .ixo-right-top, .ixo-right-bottom { --ixo-side: 1; }
 .ixo-left-top, .ixo-right-top { --ixo-position: 0; }
 .ixo-left-bottom, .ixo-right-bottom { --ixo-position: 1; }
-.ixo-swimmer { position: relative; animation: ixo-bob 4.5s ease-in-out infinite; }
+.ixo-swimmer { position: relative; animation: ixo-bob 5.5s ease-in-out infinite; }
+.ixo-character {
+  transform-origin: 50% 45%;
+  transform: perspective(800px) rotateX(var(--ixo-pitch, 0deg)) rotateY(var(--ixo-yaw, 0deg)) rotateZ(var(--ixo-roll, 0deg));
+}
 .ixo-bubble {
   position: absolute;
   width: min(21rem, calc(100vw - 2rem));
@@ -239,8 +243,8 @@
 .ixo-bubble-left { left: calc(100% + .75rem); }
 .ixo-bubble-right { right: calc(100% + .75rem); }
 @keyframes ixo-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
+  0%, 100% { transform: translateY(0) rotate(-0.5deg); }
+  50% { transform: translateY(-4px) rotate(0.5deg); }
 }
 @media (max-width: 639px) {
   .ixo-guide { --ixo-width: 4.5rem; }
@@ -260,6 +264,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ixo-guide { transition: none; }
   .ixo-swimmer { animation: none; }
+  .ixo-character { transform: none; }
 }
 
 /* A dedicated bottom strip keeps the guide and its explanation off page controls. */
