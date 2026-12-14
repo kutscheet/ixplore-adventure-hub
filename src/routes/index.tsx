@@ -14,6 +14,8 @@ import { AudioGuide } from "@/components/ix/AudioGuide";
 import tourBegin from "@/assets/ixperium-tour-begin.mp3.asset.json";
 import techPlaceholder from "@/assets/tech-placeholder.jpg.asset.json";
 import ushapeAudio from "@/assets/ushape-tour.mp3.asset.json";
+import { IxoGuide } from "@/components/ix/IxoGuide";
+import { IXO_CLOSING, IXO_DISCOVERY, IXO_INTRODUCTION, IXO_QUESTIONS, IXO_ROUTE, IXO_TOUR_START, stepDialogue } from "@/lib/ixo-dialogue";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -63,28 +65,31 @@ function Experience() {
   const back = () => go(STEPS[Math.max(idx - 1, 0)]!);
   const restart = () => { sessionStorage.removeItem(KEY); setS(initial); };
 
-  if (s.step === "welkom") return <Welcome onStart={next} />;
+  if (s.step === "welkom") return <><Welcome onStart={next} /><IxoGuide message={IXO_INTRODUCTION} /></>;
+
+  const dialogue = s.step === "tour" ? null : s.step === "samenwerking" ? IXO_CLOSING : stepDialogue(s.step, s.answers);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header idx={idx} step={s.step} onJump={(st) => STEPS.indexOf(st) <= idx || s.answers.company ? go(st) : null} onRestart={restart} />
+      {dialogue && <IxoGuide message={dialogue} />}
       {s.step === "activiteit" && (
-        <QuestionShell n={1} title="Wat is jullie bedrijfsnaam?" sub="Zo maken we de rondleiding persoonlijk voor jullie bedrijf." onBack={back} onNext={next} canNext={!!s.answers.company.trim()}>
+        <QuestionShell n={1} title={IXO_QUESTIONS.company} sub="Zo maken we de rondleiding persoonlijk voor jullie bedrijf." onBack={back} onNext={next} canNext={!!s.answers.company.trim()}>
           <input aria-label="Bedrijfsnaam" autoFocus className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.company} onChange={(e) => setA({ company: e.target.value })} />
         </QuestionShell>
       )}
       {s.step === "producten" && (
-        <QuestionShell n={2} title="Wat maken of ontwikkelen jullie?" sub="Beschrijf kort wat jullie maken of ontwikkelen." onBack={back} onNext={next} canNext={s.answers.products.trim().length > 1}>
+        <QuestionShell n={2} title={IXO_QUESTIONS.products} sub="Vertel kort over jullie producten en de werkzaamheden die daarbij horen." onBack={back} onNext={next} canNext={s.answers.products.trim().length > 1}>
           <input aria-label="Producten" className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.products} onChange={(e) => setA({ products: e.target.value })} />
         </QuestionShell>
       )}
       {s.step === "uitdaging" && (
-        <QuestionShell n={3} title="Waar lopen jullie binnen het bedrijf tegenaan?" sub="Typ welke uitdaging, vraag of kans jullie willen aanpakken." onBack={back} onNext={next} canNext={s.answers.challenge.trim().length > 1}>
+        <QuestionShell n={3} title={IXO_QUESTIONS.challenge} sub="Jullie antwoord helpt iXo om relevante technologieën en labs te selecteren." onBack={back} onNext={next} canNext={s.answers.challenge.trim().length > 1}>
           <input className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" aria-label="Uitdaging of kans" value={s.answers.challenge} onChange={(e) => setA({ challenge: e.target.value })} />
         </QuestionShell>
       )}
       {s.step === "technologie" && (
-        <QuestionShell n={4} title="Welke technologie trekt je aan?" sub="Optioneel — kies er zoveel als je wilt, of sla over. Onder elke technologie lees je kort wat het is en waarvoor je het gebruikt." onBack={back} onNext={next} canNext nextLabel={s.answers.techs.length ? "Maak mijn route" : "Overslaan"}>
+        <QuestionShell n={4} title={IXO_QUESTIONS.technology} sub="Beantwoord elke technologie met Ja of Nee. Je kunt ook eerder doorgaan of deze stap overslaan." onBack={back} onNext={next} canNext nextLabel={s.answers.techs.length ? "Maak mijn route" : "Overslaan"}>
           <TechnologyPlanets chosen={s.answers.techs} onChange={(selected) => setA({ techs: selected })} onDone={next} />
         </QuestionShell>
       )}
@@ -386,8 +391,9 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
       <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 py-8">
         <p className="font-display text-lg text-ix-cyan">Speciaal voor {answers.company}</p>
         <h1 className="text-4xl font-bold sm:text-5xl">Jouw ontdekkingsroute</h1>
-        <p className="mt-3 max-w-2xl opacity-85">
-          Op basis van wat jullie maken ({answers.products}) en jullie uitdaging "{answers.challenge}" raden we deze volgorde aan. Je kunt in de tour altijd vrij wisselen.
+        <p className="mt-3 max-w-3xl opacity-85">{IXO_ROUTE}</p>
+        <p className="mt-3 max-w-2xl text-sm opacity-75">
+          Voor {answers.company} weegt iXo jullie werkzaamheden ({answers.products}), de uitdaging “{answers.challenge}” en de gekozen technologieën mee. Je kunt in de tour altijd vrij wisselen.
         </p>
         <ol className="mt-8 grid gap-4 md:grid-cols-4">
           {route.map(({ lab, reasons }, i) => (
@@ -483,9 +489,20 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
   };
 
   const spotNum = stop?.kind === "spot" ? lab.hotspots.findIndex((h) => h.id === stop.hid) + 1 : 0;
+  const company = state.answers.company || "jouw bedrijf";
+  const guideMessage = hub
+    ? IXO_TOUR_START
+    : hot
+      ? `${IXO_DISCOVERY} ${hot.what} ${hot.apply(state.answers, noun)} ${hot.example}`
+      : stop?.kind === "outro"
+        ? nextLab
+          ? `We hebben het ${lab.name} verkend. We gaan verder naar het ${nextLab.name}, zodat we ontdekken hoe deze technologieën elkaar binnen jullie route aanvullen.`
+          : `Je hebt alle labs in jouw persoonlijke route verkend. In je overzicht vind je de toepassingen die je hebt bewaard voor ${company}.`
+        : `Welkom in het ${lab.name}. ${lab.tagline}. Ik koppel de technologieën hier aan jullie werkzaamheden${state.answers.products ? ` rond ${state.answers.products}` : ""} en de uitdaging die je hebt gedeeld.`;
 
   return (
     <main className="flex h-[calc(100dvh-62px)] flex-col">
+      <IxoGuide message={guideMessage} />
       <div className="flex items-center gap-2 overflow-x-auto border-b border-border bg-card px-4 py-2">
         <button onClick={() => { setHub(true); setAuto(false); setActive(null); setFocus({ yaw: 0, pitch: 0 }); }}
           className={`flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 font-semibold transition ${hub ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>

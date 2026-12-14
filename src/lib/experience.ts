@@ -160,12 +160,22 @@ export const sectorNoun = (id: string) => sectors.find((s) => s.id === id)?.noun
 export const sectorLabel = (id: string) => sectors.find((s) => s.id === id)?.label ?? id;
 export const challengeLabel = (text: string) => text;
 
-/** Rangschikt labs op basis van gekozen technologieën en uitdaging. */
+const workThemes: { lab: LabId; label: string; words: string[] }[] = [
+  { lab: "robotics", label: "assemblage en machinebouw", words: ["assemblage", "machine", "metaal", "laswerk", "onderdeel"] },
+  { lab: "xr", label: "leren, monteren en onderhouden", words: ["opleiding", "training", "montage", "installatie", "onderhoud"] },
+  { lab: "ushape", label: "ontwerp en prototyping", words: ["prototype", "ontwerp", "3d", "meubel"] },
+  { lab: "data", label: "data, energie en kwaliteit", words: ["data", "sensor", "energie", "kwaliteit"] },
+];
+
+/** Rangschikt labs op basis van werkzaamheden, gekozen technologieën en uitdaging. */
 export function buildRoute(a: Answers): { lab: Lab; score: number; reasons: string[] }[] {
   return labs
     .map((lab) => {
       let score = 1;
       const reasons: string[] = [];
+      const work = a.products.toLowerCase();
+      const workTheme = workThemes.find((theme) => theme.lab === lab.id && theme.words.some((word) => work.includes(word)));
+      if (workTheme) { score += 1; reasons.push(`Past bij jullie werkzaamheden (${workTheme.label})`); }
       const t = techs.filter((x) => a.techs.includes(x.id) && x.lab === lab.id);
       if (t.length) { score += 3 * t.length; reasons.push(`Interesse in ${t.map((x) => x.label).join(" & ")}`); }
       const c = matchChallenge(a.challenge);

@@ -5,3 +5,7 @@
 - [x] U-Shape dezelfde zachte opvulling geven als het startpunt, zonder de foto te vervangen.
 - [x] Startpunt en U-Shape in de preview vergelijken.
 - [x] Alleen de rondkijk-aanduiding verwijderen en de tour controleren.
+- [x] iXo’s vragen, reacties en tourteksten vervangen door de aangeleverde persoonlijke begeleiding.
+- [x] Spraak en tekstballonnen afstemmen op iXo’s actuele communicatie.
+- [x] iXo rustig en golvend laten zwemmen zonder bediening of inhoud te bedekken.
+- [x] De volledige persoonlijke route en iXo-interactie op desktop en mobiel controleren.

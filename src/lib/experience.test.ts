@@ -13,6 +13,11 @@ describe("buildRoute", () => {
   it("always includes all four labs", () => {
     expect(buildRoute(emptyAnswers)).toHaveLength(4);
   });
+  it("uses products and work activities when ordering the personal route", () => {
+    const r = buildRoute({ ...emptyAnswers, products: "Wij maken prototypes en ontwerpen nieuwe meubels" });
+    expect(r[0]?.lab.id).toBe("ushape");
+    expect(r[0]?.reasons).toContain("Past bij jullie werkzaamheden (ontwerp en prototyping)");
+  });
   it("numbers U-Shape instructions 1 left, robotarm 2 middle and twin 3 right", () => {
     const spots = labs.find((lab) => lab.id === "ushape")?.hotspots;
     expect(spots?.[0]).toMatchObject({ id: "screens", yaw: -55, pitch: -8 });

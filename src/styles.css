@@ -190,3 +190,63 @@
 }
 .planet-orbit { animation-name: planet-orbit-spin; }
 .planet-counter-orbit { animation-name: planet-counter-spin; }
+
+/* iXo blijft binnen beeld en zwemt alleen verder als hij niet communiceert. */
+.ixo-guide {
+  position: fixed;
+  z-index: 50;
+  width: 5.5rem;
+  pointer-events: none;
+  transition: left 7s cubic-bezier(.45,.05,.25,1), top 7s cubic-bezier(.45,.05,.25,1);
+}
+.ixo-left-top, .ixo-left-bottom { left: 1rem; }
+.ixo-right-top, .ixo-right-bottom { left: calc(100vw - 6.5rem); }
+.ixo-left-top, .ixo-right-top { top: 5rem; }
+.ixo-left-bottom, .ixo-right-bottom { top: calc(100dvh - 10.5rem); }
+.ixo-swimmer { position: relative; animation: ixo-bob 4.5s ease-in-out infinite; }
+.ixo-bubble {
+  position: absolute;
+  width: min(21rem, calc(100vw - 2rem));
+  max-height: min(14rem, 18dvh);
+  overflow-y: auto;
+  pointer-events: auto;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  padding: 1rem;
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-soft);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.ixo-bubble-bottom { bottom: 0; }
+.ixo-bubble-top { top: 0; }
+.ixo-bubble-left { left: calc(100% + .75rem); }
+.ixo-bubble-right { right: calc(100% + .75rem); }
+@keyframes ixo-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+@media (max-width: 639px) {
+  .ixo-guide { width: 4.5rem; }
+  .ixo-right-top, .ixo-right-bottom { left: calc(100vw - 5.5rem); }
+  .ixo-left-bottom, .ixo-right-bottom { top: calc(100dvh - 6.5rem); }
+  .ixo-bubble {
+    bottom: 0;
+    width: min(18rem, calc(100vw - 7rem));
+    max-height: 6.5rem;
+    padding: .75rem;
+    font-size: .75rem;
+  }
+  .ixo-bubble-left { left: calc(100% + .5rem); }
+  .ixo-bubble-right { right: calc(100% + .5rem); }
+}
+@media (min-width: 640px) {
+  .ixo-guide { width: 7.5rem; }
+  .ixo-right-top, .ixo-right-bottom { left: calc(100vw - 8.5rem); }
+  .ixo-left-bottom, .ixo-right-bottom { top: calc(100dvh - 12.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ixo-guide { transition: none; }
+  .ixo-swimmer { animation: none; }
+}
