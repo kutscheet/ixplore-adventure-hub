@@ -19,6 +19,10 @@ describe("iXo-gids", () => {
   const cancel = vi.fn();
 
   beforeEach(() => {
+    vi.stubGlobal("ResizeObserver", class {
+      observe() {}
+      disconnect() {}
+    });
     vi.stubGlobal("SpeechSynthesisUtterance", Utterance);
     Object.defineProperty(window, "speechSynthesis", {
       configurable: true,

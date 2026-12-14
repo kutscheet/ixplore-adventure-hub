@@ -80,6 +80,7 @@ function Experience() {
     <div className="min-h-screen bg-ix-purple-deep">
       <Header idx={idx} step={s.step} onJump={() => {}} onRestart={() => { setRouteLoading(false); restart(); }} />
       <RouteLoading answers={s.answers} onComplete={() => { setRouteLoading(false); set({ step: "route" }); }} />
+      <IxoGuide message="We maken jouw route." showBubble={false} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />
     </div>
   );
 
@@ -141,7 +142,7 @@ export function Welcome({ onStart, onTour, voiceEnabled, onVoiceEnabledChange }:
       <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-6 py-8">
         <Logo className="h-10 self-start sm:h-12" />
         <div className="grid items-center gap-10 py-12 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
-        <div className="min-w-0 animate-rise">
+        <div className="min-w-0 animate-rise pt-40 md:pt-0">
           <p className="mb-4 inline-block rounded-full bg-ix-yellow px-4 py-1 font-display text-ix-purple-deep">iXplore · 360° innovatiereis</p>
           <h1 className="text-5xl font-bold leading-[0.95] sm:text-7xl md:text-5xl lg:text-6xl xl:text-7xl">
             Ontdek niet alleen wat iXperium heeft,

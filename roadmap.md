@@ -22,3 +22,6 @@
 - [x] Het aangepaste laadscherm en de automatische overgang controleren op computer en mobiel.
 - [x] Aangeleverd zwevend 3D-effect toepassen op de laadkaart en de vier labopties.
 - [x] Muisbeweging, terugveren, aanraakbediening op 515 px, verminderde beweging en bestaande labbediening controleren.
+- [x] De laadkaart en vier labkaarten rustig automatisch laten bewegen zonder muis.
+- [x] iXo binnen de schermranden houden op basis van zijn werkelijke hoogte en ook op het laadscherm tonen.
+- [x] Automatische beweging, verminderde beweging, iXo en de tourbediening controleren op groot en klein scherm.

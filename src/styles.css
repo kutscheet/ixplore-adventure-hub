@@ -192,17 +192,32 @@
 .planet-counter-orbit { animation-name: planet-counter-spin; }
 
 /* iXo blijft binnen beeld en zwemt alleen verder als hij niet communiceert. */
+@property --ixo-position {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --ixo-side {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 .ixo-guide {
+  --ixo-width: 5.5rem;
+  --ixo-height: 12rem;
+  --ixo-edge: max(1.5rem, env(safe-area-inset-bottom));
   position: fixed;
   z-index: 50;
-  width: 5.5rem;
+  width: var(--ixo-width);
+  left: calc(1rem + (100vw - var(--ixo-width) - 2rem) * var(--ixo-side));
   pointer-events: none;
-  transition: left 7s cubic-bezier(.45,.05,.25,1), top 7s cubic-bezier(.45,.05,.25,1);
+  top: max(5rem, calc(5rem + (100dvh - var(--ixo-height) - var(--ixo-edge) - 5rem) * var(--ixo-position)));
+  transition: --ixo-side 7s cubic-bezier(.45,.05,.25,1), --ixo-position 7s cubic-bezier(.45,.05,.25,1);
 }
-.ixo-left-top, .ixo-left-bottom { left: 1rem; }
-.ixo-right-top, .ixo-right-bottom { left: calc(100vw - 6.5rem); }
-.ixo-left-top, .ixo-right-top { top: 5rem; }
-.ixo-left-bottom, .ixo-right-bottom { top: calc(100dvh - 10.5rem); }
+.ixo-left-top, .ixo-left-bottom { --ixo-side: 0; }
+.ixo-right-top, .ixo-right-bottom { --ixo-side: 1; }
+.ixo-left-top, .ixo-right-top { --ixo-position: 0; }
+.ixo-left-bottom, .ixo-right-bottom { --ixo-position: 1; }
 .ixo-swimmer { position: relative; animation: ixo-bob 4.5s ease-in-out infinite; }
 .ixo-bubble {
   position: absolute;
@@ -228,9 +243,7 @@
   50% { transform: translateY(-10px) rotate(2deg); }
 }
 @media (max-width: 639px) {
-  .ixo-guide { width: 4.5rem; }
-  .ixo-right-top, .ixo-right-bottom { left: calc(100vw - 5.5rem); }
-  .ixo-left-bottom, .ixo-right-bottom { top: calc(100dvh - 6.5rem); }
+  .ixo-guide { --ixo-width: 4.5rem; }
   .ixo-bubble {
     bottom: 0;
     width: min(18rem, calc(100vw - 7rem));
@@ -242,9 +255,7 @@
   .ixo-bubble-right { right: calc(100% + .5rem); }
 }
 @media (min-width: 640px) {
-  .ixo-guide { width: 7.5rem; }
-  .ixo-right-top, .ixo-right-bottom { left: calc(100vw - 8.5rem); }
-  .ixo-left-bottom, .ixo-right-bottom { top: calc(100dvh - 12.5rem); }
+  .ixo-guide { --ixo-width: 7.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ixo-guide { transition: none; }
@@ -254,10 +265,21 @@
 /* Op het startscherm is iXo onderdeel van de rechterkolom, niet een hoek-overlay. */
 .ixo-guide.ixo-featured {
   position: relative;
+  top: auto;
+  left: auto;
   z-index: auto;
   width: clamp(12rem, 22vw, 18rem);
   min-height: 12rem;
   transition: none;
+}
+@media (max-width: 767px) {
+  .ixo-guide.ixo-featured {
+    position: absolute;
+    top: 5rem;
+    right: 1.5rem;
+    width: 8rem;
+    min-height: 0;
+  }
 }
 
 /* Scoped floating-card effect: only the loading card and route's lab options. */
@@ -265,10 +287,21 @@
   transform-style: preserve-3d;
   transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition: transform 220ms ease-out, box-shadow 220ms ease-out, background-color 220ms ease-out;
+  animation: ix-card-drift 6s ease-in-out infinite;
 }
-.ix-tilt-layer { transform-style: preserve-3d; transition: transform 220ms ease-out; }
+.ix-tilt-layer { transform-style: preserve-3d; transform: translateZ(35px); transition: transform 220ms ease-out; }
+.ix-tilt-high { transform: translateZ(60px); }
+.ix-tilt-low { transform: translateZ(15px); }
+.ix-tilt-card:nth-child(2) { animation-delay: -1.5s; }
+.ix-tilt-card:nth-child(3) { animation-delay: -3s; }
+.ix-tilt-card:nth-child(4) { animation-delay: -4.5s; }
+@keyframes ix-card-drift {
+  0%, 100% { transform: perspective(1100px) translateY(0) rotateX(1deg) rotateY(-2deg); }
+  50% { transform: perspective(1100px) translateY(-6px) rotateX(-1.5deg) rotateY(2deg); }
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .ix-tilt-card[data-tilted="true"] {
+    animation: none;
     box-shadow: 0 24px 48px -18px color-mix(in oklab, var(--ix-cyan) 25%, transparent);
   }
   .ix-tilt-card[data-tilted="true"] .ix-tilt-layer { transform: translateZ(45px); }
@@ -276,5 +309,5 @@
   .ix-tilt-card[data-tilted="true"] .ix-tilt-low { transform: translateZ(20px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ix-tilt-card, .ix-tilt-layer { transform: none; transition: none; }
+  .ix-tilt-card, .ix-tilt-layer { transform: none; transition: none; animation: none; }
 }

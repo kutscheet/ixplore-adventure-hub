@@ -27,6 +27,17 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
   const [corner, setCorner] = useState<IxoCorner>(home);
   const [reducedMotion, setReducedMotion] = useState(false);
   const activeUtterance = useRef<SpeechSynthesisUtterance | null>(null);
+  const guide = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (featured || !guide.current) return;
+    const node = guide.current;
+    const measure = () => node.style.setProperty("--ixo-height", `${node.offsetHeight}px`);
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    measure();
+    return () => observer.disconnect();
+  }, [featured]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -113,7 +124,7 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
   const horizontal = corner.startsWith("left") ? "left" : "right";
 
   return (
-    <div className={`ixo-guide ${featured ? "ixo-featured" : `ixo-${corner}`} ${reducedMotion ? "ixo-reduced-motion" : ""}`} data-corner={corner}>
+    <div ref={guide} className={`ixo-guide ${featured ? "ixo-featured" : `ixo-${corner}`} ${reducedMotion ? "ixo-reduced-motion" : ""}`} data-corner={corner}>
       {visible && showBubble && (
         <div className={`ixo-bubble ixo-bubble-${vertical} ixo-bubble-${horizontal}`} role="status" aria-live="polite" aria-atomic="true">
           <span className="mb-1 block font-display text-xs font-bold uppercase tracking-widest text-primary">iXo · jouw gids</span>

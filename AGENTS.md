@@ -34,4 +34,5 @@ use the editor.
 - Keep iXo's supplied dialogue and personalization in `src/lib/ixo-dialogue.ts`; `IxoGuide` owns synchronized speech, transient bubbles and reduced-motion-aware swimming.
 - Use IxoGuide's in-flow featured variant on the welcome screen; keep corner swimming for subsequent steps so the start choices stay aligned and unobstructed.
 - Keep RouteLoading as a transient technology-to-route transition in Experience, not a persisted step; all forward paths share it without changing the route calculation or direct tour.
-- Share presentation-only card tilt handlers in `src/lib/card-tilt.ts`; scoped CSS adds depth only for fine mouse pointers without reduced motion, preserving touch and navigation.
+- Share presentation-only card tilt handlers in `src/lib/card-tilt.ts`; scoped CSS provides gentle automatic drift and mouse tilt, with all card motion disabled for reduced motion.
+- Measure the corner IxoGuide height with ResizeObserver and use it in viewport-relative bottom positioning so the entire guide stays visible as images load and screens resize.
