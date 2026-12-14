@@ -37,3 +37,4 @@ use the editor.
 - Share presentation-only card tilt handlers in `src/lib/card-tilt.ts`; scoped CSS provides gentle automatic drift and mouse tilt, with all card motion disabled for reduced motion.
 - Measure the corner IxoGuide height with ResizeObserver and use it in viewport-relative bottom positioning so the entire guide stays visible as images load and screens resize.
 - IxoGuide uses a still frame of the supplied character with a separate SVG pupil layer; only bounded pupils follow mouse movement and reset after idle, preserving the character position and reduced motion.
+- Keep the same IxoGuide instance through technology, RouteLoading and route; focus the loading heading once with preventScroll to avoid animation resets and scroll jumps.

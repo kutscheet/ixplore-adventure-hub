@@ -26,6 +26,7 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
   const [reducedMotion, setReducedMotion] = useState(false);
   const activeUtterance = useRef<SpeechSynthesisUtterance | null>(null);
   const guide = useRef<HTMLDivElement>(null);
+  const pupils = useRef<SVGGElement>(null);
   // Only the pupils react: the character and its controls remain in their reserved space.
   useEffect(() => {
     const node = guide.current;
@@ -43,6 +44,7 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
       position.y += (target.y - position.y) * ease;
       node.style.setProperty("--ixo-eye-x", `${position.x}px`);
       node.style.setProperty("--ixo-eye-y", `${position.y}px`);
+      pupils.current?.setAttribute("transform", `translate(${position.x} ${position.y})`);
       if (Math.abs(target.x - position.x) + Math.abs(target.y - position.y) > 0.01) {
         frame = window.requestAnimationFrame(animate);
       } else {
@@ -59,8 +61,8 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
       const dx = event.clientX - (bounds.left + bounds.width / 2);
       const dy = event.clientY - (bounds.top + bounds.width * 83 / 260);
       const distance = Math.max(180, Math.hypot(dx, dy));
-      target.x = dx / distance * 1.8;
-      target.y = dy / distance * 1.5;
+      target.x = dx / distance * 4;
+      target.y = dy / distance * 3;
       start();
       window.clearTimeout(idle);
       idle = window.setTimeout(rest, 2400);
@@ -74,6 +76,7 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
       window.clearTimeout(idle);
       node.style.removeProperty("--ixo-eye-x");
       node.style.removeProperty("--ixo-eye-y");
+      pupils.current?.removeAttribute("transform");
     };
   }, [reducedMotion]);
 
@@ -166,13 +169,13 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
       )}
       <div className="ixo-swimmer">
         <button type="button" onClick={repeat} className="pointer-events-auto relative block w-full cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring" aria-label="Laat iXo dit opnieuw vertellen">
-          <img src={ixoStill.url} alt="" fetchPriority={featured ? "high" : "auto"} className="h-auto w-full select-none" draggable={false} />
+          <img src={ixoStill.url} alt="" width={260} height={368} fetchPriority="high" className="h-auto w-full select-none" draggable={false} />
           <svg className="ixo-eyes" viewBox="0 0 260 368" aria-hidden="true">
-            <circle cx="108" cy="83" r="8" fill="#CD6FA3" />
-            <circle cx="151" cy="83" r="8" fill="#CD6FA3" />
-            <g className="ixo-pupils" fill="#424347">
-              <circle cx="108" cy="83" r="5.7" />
-              <circle cx="151" cy="83" r="5.7" />
+            <circle cx="108" cy="83" r="8.5" fill="#CD6FA3" />
+            <circle cx="151" cy="83" r="8.5" fill="#CD6FA3" />
+            <g ref={pupils} className="ixo-pupils" fill="#424347">
+              <circle cx="108" cy="83" r="4.5" />
+              <circle cx="151" cy="83" r="4.5" />
               <g fill="white" opacity="0.7">
                 <circle cx="106" cy="81" r="1.1" />
                 <circle cx="149" cy="81" r="1.1" />

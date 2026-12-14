@@ -17,8 +17,10 @@ export function RouteLoading({ onComplete, answers = emptyAnswers }: { onComplet
   const [progress, setProgress] = useState(0);
   const complete = useRef(onComplete);
   complete.current = onComplete;
+  const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
     const started = Date.now();
     const ticker = window.setInterval(() => setProgress(Math.min(100, Math.round((Date.now() - started) / DURATION * 100))), 40);
     const done = window.setTimeout(() => {
@@ -47,7 +49,7 @@ export function RouteLoading({ onComplete, answers = emptyAnswers }: { onComplet
           </div>
         </div>
         <div className="ix-tilt-layer min-w-0">
-        <h1 className="text-3xl font-bold sm:text-4xl" tabIndex={-1} ref={(node) => node?.focus()}>We maken jouw route</h1>
+        <h1 className="text-3xl font-bold sm:text-4xl" tabIndex={-1} ref={heading}>We maken jouw route</h1>
         <ol className="mt-6 space-y-4 text-left">
           {phases.map((text, index) => (
             <li key={text} className={`flex items-start gap-3 ${index <= active ? "text-primary-foreground" : "text-primary-foreground/60"}`} aria-current={index === active ? "step" : undefined}>

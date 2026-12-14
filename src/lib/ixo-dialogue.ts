@@ -5,7 +5,7 @@ export const IXO_INTRODUCTION = "Welkom bij iXplore! Kies hieronder je ontdekkin
 export const IXO_QUESTIONS = {
   company: "Om te beginnen: hoe heet jouw bedrijf?",
   products: "Wat maakt of produceert jouw bedrijf? En welke werkzaamheden spelen daarbij een belangrijke rol?",
-  challenge: "Waar lopen jullie momenteel tegenaan binnen het bedrijf? Denk bijvoorbeeld aan productieprocessen, personeelstekorten, efficiëntie of kwaliteitscontrole.",
+  challenge: "Waar lopen jullie momenteel tegenaan binnen het bedrijf?",
   technology: "Zijn er bepaalde technologieën waar je nieuwsgierig naar bent of die je graag beter zou willen leren kennen?",
 } as const;
 

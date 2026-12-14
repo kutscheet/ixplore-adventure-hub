@@ -24,4 +24,16 @@ describe("Overgang naar de persoonlijke route", () => {
     act(() => vi.advanceTimersByTime(5000));
     expect(onComplete).not.toHaveBeenCalled();
   });
+
+  it("focust de titel slechts één keer zonder het scherm te verschuiven", () => {
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    try {
+      render(<RouteLoading onComplete={vi.fn()} />);
+      expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+      act(() => vi.advanceTimersByTime(1200));
+      expect(focus).toHaveBeenCalledTimes(1);
+    } finally {
+      focus.mockRestore();
+    }
+  });
 });

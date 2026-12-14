@@ -76,20 +76,13 @@ function Experience() {
 
   if (s.step === "welkom") return <Welcome onStart={next} onTour={() => go("tour")} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />;
 
-  if (routeLoading) return (
-    <div className="min-h-screen bg-ix-purple-deep">
-      <Header idx={idx} step={s.step} onJump={() => {}} onRestart={() => { setRouteLoading(false); restart(); }} />
-      <RouteLoading answers={s.answers} onComplete={() => { setRouteLoading(false); set({ step: "route" }); }} />
-      <IxoGuide message="We maken jouw route." showBubble={false} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />
-    </div>
-  );
-
-  const dialogue = s.step === "tour" ? null : s.step === "samenwerking" ? IXO_CLOSING : stepDialogue(s.step, s.answers);
+  const dialogue = routeLoading ? "We maken jouw route." : s.step === "tour" ? null : s.step === "samenwerking" ? IXO_CLOSING : stepDialogue(s.step, s.answers);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Header idx={idx} step={s.step} onJump={(st) => STEPS.indexOf(st) <= idx || s.answers.company ? go(st) : null} onRestart={restart} />
-      {dialogue && <IxoGuide message={dialogue} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />}
+    <div className={`min-h-screen ${routeLoading ? "bg-ix-purple-deep" : "bg-background text-foreground"}`}>
+      <Header idx={idx} step={s.step} onJump={(st) => !routeLoading && (STEPS.indexOf(st) <= idx || s.answers.company) ? go(st) : null} onRestart={() => { setRouteLoading(false); restart(); }} />
+      {dialogue && <IxoGuide message={dialogue} showBubble={!routeLoading} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />}
+      {routeLoading ? <RouteLoading answers={s.answers} onComplete={() => { setRouteLoading(false); set({ step: "route" }); }} /> : <>
       {s.step === "activiteit" && (
         <QuestionShell n={1} title={IXO_QUESTIONS.company} sub="Zo maken we de rondleiding persoonlijk voor jullie bedrijf." onBack={back} onNext={next} canNext={!!s.answers.company.trim()}>
           <input aria-label="Bedrijfsnaam" autoFocus className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.company} onChange={(e) => setA({ company: e.target.value })} />
@@ -119,6 +112,7 @@ function Experience() {
           onFinish={next} />
       )}
       {s.step === "samenwerking" && <Collaborate state={s} onBack={back} onRestart={restart} />}
+      </>}
     </div>
   );
 }

@@ -87,7 +87,9 @@ describe("iXo-gids", () => {
     act(() => { window.dispatchEvent(event); vi.advanceTimersByTime(1200); });
     const x = parseFloat(guide.style.getPropertyValue("--ixo-eye-x"));
     expect(x).toBeGreaterThan(0);
-    expect(x).toBeLessThanOrEqual(1.8);
+    expect(x).toBeLessThanOrEqual(4);
+    const pupilPosition = container.querySelector(".ixo-pupils")?.getAttribute("transform");
+    expect(pupilPosition).toContain(`translate(${x} `);
     expect(guide.style.transform).toBe("");
     expect(guide.style.getPropertyValue("--ixo-side")).toBe("");
     act(() => vi.advanceTimersByTime(3500));

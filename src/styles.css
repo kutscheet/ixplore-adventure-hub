@@ -264,7 +264,7 @@
 
 /* A dedicated bottom strip keeps the guide and its explanation off page controls. */
 .ixo-guide:not(.ixo-featured) {
-  --ixo-width: 5.5rem;
+  --ixo-width: 7.5rem;
   left: auto;
   right: 1.5rem;
   top: auto;
@@ -278,14 +278,13 @@
   max-height: 7rem;
 }
 body:has(.ixo-guide:not(.ixo-featured)) main {
-  padding-bottom: 11rem;
+  padding-bottom: 13rem;
 }
 body:has(.ixo-guide:not(.ixo-featured)) main:has(.ixo-guide) {
-  height: calc(100dvh - 62px - 11rem);
+  height: calc(100dvh - 62px - 13rem);
   padding-bottom: 0;
 }
 .ixo-eyes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.ixo-pupils { transform: translate(var(--ixo-eye-x, 0px), var(--ixo-eye-y, 0px)); }
 @media (max-width: 639px) {
   .ixo-guide:not(.ixo-featured) { --ixo-width: 4.5rem; }
   body:has(.ixo-guide:not(.ixo-featured)) main { padding-bottom: 9rem; }

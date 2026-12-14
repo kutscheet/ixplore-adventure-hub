@@ -30,3 +30,5 @@
 
 - [x] Cursorachtervolging vervangen door subtiele oogbewegingen met terugkijken na een pauze.
 - [x] iXo en zijn ballon buiten de bediening houden en op desktop, mobiel en met verminderde beweging controleren.
+- [x] iXo stabiel houden bij de overgang naar en vanuit het laadscherm en zijn oogbeweging zichtbaar maken.
+- [x] De voorbeeldzin bij vraag 3 verwijderen en de overgang, ogen en tekst in de preview controleren.
