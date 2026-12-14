@@ -12,15 +12,19 @@ function dutchVoice() {
     ?? voices.find((voice) => voice.lang.toLowerCase().startsWith("nl"));
 }
 
-/** Persoonlijke gids met Nederlandse spraak, leesbare ballon en rustige zwembeweging. */
-export function IxoGuide({ message, home = "right-bottom" }: { message: string; home?: IxoCorner }) {
+/** Persoonlijke gids met opt-in Nederlandse spraak, leesbare ballon en rustige zwembeweging. */
+export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoiceEnabledChange, showBubble = true }: {
+  message: string;
+  home?: IxoCorner;
+  voiceEnabled: boolean;
+  onVoiceEnabledChange: (enabled: boolean) => void;
+  showBubble?: boolean;
+}) {
   const [visible, setVisible] = useState(true);
   const [speaking, setSpeaking] = useState(false);
-  const [muted, setMuted] = useState(false);
   const [replay, setReplay] = useState(0);
   const [corner, setCorner] = useState<IxoCorner>(home);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const mutedRef = useRef(false);
   const activeUtterance = useRef<SpeechSynthesisUtterance | null>(null);
 
   useEffect(() => {
@@ -45,7 +49,7 @@ export function IxoGuide({ message, home = "right-bottom" }: { message: string; 
       window.clearTimeout(fallback);
     };
 
-    if (mutedRef.current || !("speechSynthesis" in window)) {
+    if (!voiceEnabled || !("speechSynthesis" in window)) {
       const readingTime = Math.max(7000, message.split(/\s+/).length * 480);
       fallback = window.setTimeout(finish, readingTime);
       return () => window.clearTimeout(fallback);
@@ -77,7 +81,7 @@ export function IxoGuide({ message, home = "right-bottom" }: { message: string; 
         window.speechSynthesis.cancel();
       }
     };
-  }, [message, replay]);
+  }, [message, replay, voiceEnabled]);
 
   useEffect(() => {
     if (visible || speaking || reducedMotion) return;
@@ -93,26 +97,15 @@ export function IxoGuide({ message, home = "right-bottom" }: { message: string; 
     };
   }, [visible, speaking, reducedMotion]);
 
-  const repeat = () => {
-    if (mutedRef.current) {
-      mutedRef.current = false;
-      setMuted(false);
-    }
-    setReplay((value) => value + 1);
-  };
+  const repeat = () => setReplay((value) => value + 1);
 
   const toggleSound = () => {
-    if (mutedRef.current) {
-      mutedRef.current = false;
-      setMuted(false);
-      setReplay((value) => value + 1);
-      return;
+    onVoiceEnabledChange(!voiceEnabled);
+    if (voiceEnabled) {
+      window.speechSynthesis?.cancel();
+      setSpeaking(false);
+      setVisible(false);
     }
-    mutedRef.current = true;
-    setMuted(true);
-    window.speechSynthesis?.cancel();
-    setSpeaking(false);
-    setVisible(false);
   };
 
   const vertical = corner.endsWith("top") ? "top" : "bottom";
@@ -120,7 +113,7 @@ export function IxoGuide({ message, home = "right-bottom" }: { message: string; 
 
   return (
     <div className={`ixo-guide ixo-${corner} ${reducedMotion ? "ixo-reduced-motion" : ""}`} data-corner={corner}>
-      {visible && (
+      {visible && showBubble && (
         <div className={`ixo-bubble ixo-bubble-${vertical} ixo-bubble-${horizontal}`} role="status" aria-live="polite" aria-atomic="true">
           <span className="mb-1 block font-display text-xs font-bold uppercase tracking-widest text-primary">iXo · jouw gids</span>
           {message}
@@ -131,9 +124,9 @@ export function IxoGuide({ message, home = "right-bottom" }: { message: string; 
           <img src={ixoAnimation.url} alt="" className="h-auto w-full select-none" draggable={false} />
         </button>
       </div>
-      <button type="button" onClick={toggleSound} aria-label={muted ? "Zet de stem van iXo aan" : "Zet de stem van iXo uit"} aria-pressed={!muted}
+      <button type="button" onClick={toggleSound} aria-label={voiceEnabled ? "Zet de stem van iXo uit" : "Zet de stem van iXo aan"} aria-pressed={voiceEnabled}
         className="pointer-events-auto absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 border-primary bg-card text-primary shadow-soft transition hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring">
-        {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+        {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
       </button>
     </div>
   );

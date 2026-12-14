@@ -9,3 +9,7 @@
 - [x] Spraak en tekstballonnen afstemmen op iXo’s actuele communicatie.
 - [x] iXo rustig en golvend laten zwemmen zonder bediening of inhoud te bedekken.
 - [x] De volledige persoonlijke route en iXo-interactie op desktop en mobiel controleren.
+- [x] Spraak standaard uitzetten, een startschermkeuze toevoegen en automatische uitleg inkorten.
+- [x] Een directe 360°-tour zonder vragen toevoegen en de persoonlijke route visueel aanbevelen.
+- [x] Beide startkeuzes en de spraakvoorkeur controleren.
+- [x] Het aanbevolen-label duidelijk laten contrasteren met de blauwe achtergrondcirkel.
