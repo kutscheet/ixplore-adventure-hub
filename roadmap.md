@@ -20,3 +20,5 @@
 - [x] Automatisch doorgaan, handmatig doorgaan en overslaan controleren, ook op mobiel.
 - [x] Alleen het laadscherm aanpassen aan adventure-atlas: donkere achtergrond, tellerkaart en vijf persoonlijke stappen.
 - [x] Het aangepaste laadscherm en de automatische overgang controleren op computer en mobiel.
+- [x] Aangeleverd zwevend 3D-effect toepassen op de laadkaart en de vier labopties.
+- [x] Muisbeweging, terugveren, aanraakbediening op 515 px, verminderde beweging en bestaande labbediening controleren.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { emptyAnswers, type Answers } from "@/lib/experience";
+import { cardTiltProps } from "@/lib/card-tilt";
 
 const DURATION = 2400;
 
@@ -37,15 +38,15 @@ export function RouteLoading({ onComplete, answers = emptyAnswers }: { onComplet
     <main className="relative isolate grid min-h-[calc(100dvh-4.5rem)] place-items-center overflow-hidden bg-ix-purple-deep px-6 py-12 text-primary-foreground" aria-busy="true">
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border-[22px] border-dashed border-ix-yellow/25" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-28 h-80 w-80 rounded-full bg-ix-cyan/15 blur-3xl" />
-      <section className="relative grid w-full max-w-5xl items-center gap-8 rounded-3xl border border-primary-foreground/10 bg-primary-foreground/[0.06] p-6 shadow-2xl sm:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] sm:gap-12 sm:p-12">
-        <div className="min-w-0">
+      <section {...cardTiltProps} className="ix-tilt-card relative grid w-full max-w-5xl items-center gap-8 rounded-3xl border border-primary-foreground/10 bg-primary-foreground/[0.06] p-6 shadow-2xl sm:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] sm:gap-12 sm:p-12">
+        <div className="ix-tilt-layer ix-tilt-high min-w-0">
           <p className="font-semibold text-ix-cyan">Even geduld…</p>
           <div className="font-display text-8xl font-bold leading-none tracking-tighter text-ix-yellow sm:text-9xl" aria-hidden="true">{progress}<span className="text-4xl">%</span></div>
           <div className="mt-6 h-2 overflow-hidden rounded-full bg-primary-foreground/15" role="progressbar" aria-label="Jouw route samenstellen" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
             <div className="h-full rounded-full bg-ix-yellow transition-[width] duration-100 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
           </div>
         </div>
-        <div className="min-w-0">
+        <div className="ix-tilt-layer min-w-0">
         <h1 className="text-3xl font-bold sm:text-4xl" tabIndex={-1} ref={(node) => node?.focus()}>We maken jouw route</h1>
         <ol className="mt-6 space-y-4 text-left">
           {phases.map((text, index) => (

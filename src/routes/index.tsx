@@ -17,6 +17,7 @@ import techPlaceholder from "@/assets/tech-placeholder.jpg.asset.json";
 import ushapeAudio from "@/assets/ushape-tour.mp3.asset.json";
 import { IxoGuide } from "@/components/ix/IxoGuide";
 import { RouteLoading } from "@/components/ix/RouteLoading";
+import { cardTiltProps } from "@/lib/card-tilt";
 import { IXO_CLOSING, IXO_INTRODUCTION, IXO_QUESTIONS, IXO_ROUTE, IXO_TOUR_START, stepDialogue } from "@/lib/ixo-dialogue";
 
 export const Route = createFileRoute("/")({
@@ -454,18 +455,18 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
         </p>
         <ol className="mt-8 grid gap-4 md:grid-cols-4">
           {route.map(({ lab, reasons }, i) => (
-            <li key={lab.id} onMouseEnter={() => setHover(i)}
-              className={`flex flex-col rounded-xl border-b-4 bg-primary-foreground/10 p-5 transition ${hover === i ? "border-ix-cyan bg-primary-foreground/15" : "border-transparent"}`}>
-              <div className="flex items-center gap-3">
+            <li key={lab.id} {...cardTiltProps} onMouseEnter={() => setHover(i)}
+              className={`ix-tilt-card flex flex-col rounded-xl border-b-4 bg-primary-foreground/10 p-5 transition ${hover === i ? "border-ix-cyan bg-primary-foreground/15" : "border-transparent"}`}>
+              <div className="ix-tilt-layer ix-tilt-high flex items-center gap-3">
                 <img src={labIcons[lab.id]} alt="" aria-hidden className="h-9 w-9 shrink-0 object-contain" />
                 {i === 0 && <span className="rounded-full bg-ix-yellow px-2 py-0.5 text-xs font-bold text-ix-purple-deep">Beste match</span>}
               </div>
-              <h2 className="mt-3 text-xl font-bold">{lab.name}</h2>
-              <p className="mt-1 text-sm opacity-80">{lab.tagline}</p>
-              <ul className="mt-3 space-y-1 text-sm">
+              <h2 className="ix-tilt-layer mt-3 text-xl font-bold">{lab.name}</h2>
+              <p className="ix-tilt-layer mt-1 text-sm opacity-80">{lab.tagline}</p>
+              <ul className="ix-tilt-layer mt-3 space-y-1 text-sm">
                 {reasons.map((r) => <li key={r}>✓ {r}</li>)}
               </ul>
-              <button onClick={() => onStart(lab.id)} className="mt-auto pt-4 text-left text-sm font-bold text-ix-cyan hover:underline">Begin hier ›</button>
+              <button onClick={() => onStart(lab.id)} className="ix-tilt-layer ix-tilt-low mt-auto pt-4 text-left text-sm font-bold text-ix-cyan hover:underline">Begin hier ›</button>
             </li>
           ))}
         </ol>
