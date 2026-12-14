@@ -67,10 +67,7 @@ function Experience() {
   const back = () => go(STEPS[Math.max(idx - 1, 0)]!);
   const restart = () => { sessionStorage.removeItem(KEY); setS(initial); };
 
-  if (s.step === "welkom") return <>
-    <Welcome onStart={next} onTour={() => go("tour")} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />
-    <IxoGuide message={IXO_INTRODUCTION} home="right-top" showBubble={false} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />
-  </>;
+  if (s.step === "welkom") return <Welcome onStart={next} onTour={() => go("tour")} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />;
 
   const dialogue = s.step === "tour" ? null : s.step === "samenwerking" ? IXO_CLOSING : stepDialogue(s.step, s.answers);
 
@@ -129,19 +126,23 @@ export function Welcome({ onStart, onTour, voiceEnabled, onVoiceEnabledChange }:
       <div className="absolute bottom-24 right-[18%] h-40 w-40 rotate-12 rounded-[2.5rem] bg-ix-pink animate-float [animation-delay:1.5s]" />
       <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-6 py-8">
         <Logo className="h-10 self-start sm:h-12" />
-        <div className="max-w-3xl animate-rise py-12">
+        <div className="grid items-center gap-10 py-12 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="min-w-0 animate-rise">
           <p className="mb-4 inline-block rounded-full bg-ix-yellow px-4 py-1 font-display text-ix-purple-deep">iXplore · 360° innovatiereis</p>
-          <h1 className="text-5xl font-bold leading-[0.95] sm:text-7xl lg:text-8xl">
+          <h1 className="text-5xl font-bold leading-[0.95] sm:text-7xl md:text-5xl lg:text-6xl xl:text-7xl">
             Ontdek niet alleen wat iXperium heeft,
             <span className="mt-2 block text-ix-yellow">maar wat jij ermee kunt doen.</span>
           </h1>
           <p className="mt-7 max-w-xl text-lg opacity-90 sm:text-xl">
             Kies een persoonlijke route langs technologieën die passen bij jouw bedrijf, of verken de labs direct vrij.
           </p>
+        </div>
 
-          <fieldset className="mt-7">
+        <div className="flex min-w-0 flex-col items-center gap-6 text-center">
+          <IxoGuide message={IXO_INTRODUCTION} featured showBubble={false} voiceEnabled={voiceEnabled} onVoiceEnabledChange={onVoiceEnabledChange} />
+          <fieldset className="w-full">
             <legend className="font-display text-sm font-semibold">Wil je dat iXo hardop met je meepraat?</legend>
-            <div className="mt-3 flex flex-wrap gap-3">
+            <div className="mt-3 flex flex-wrap justify-center gap-3">
               <button type="button" aria-pressed={voiceEnabled} onClick={() => onVoiceEnabledChange(true)}
                 className={`flex items-center gap-2 rounded-full border-2 px-5 py-2.5 font-semibold transition ${voiceButton(voiceEnabled)}`}>
                 <Volume2 className="h-5 w-5" aria-hidden /> Met stem
@@ -153,21 +154,22 @@ export function Welcome({ onStart, onTour, voiceEnabled, onVoiceEnabledChange }:
             </div>
           </fieldset>
 
-          <div className="mt-8 flex flex-col items-start gap-4">
-            <div className="flex flex-col items-start gap-2">
-              <span className="rounded-full bg-primary-foreground px-4 py-1 font-display text-sm font-bold uppercase tracking-wider text-primary shadow-soft">Aanbevolen · route op maat</span>
-              <button onClick={onStart} className="rounded-full bg-ix-yellow px-12 py-6 text-left font-display text-2xl font-semibold text-ix-purple-deep shadow-pop transition hover:-translate-y-1 sm:text-3xl">
+          <div className="flex w-full flex-col items-center gap-5">
+            <div className="flex w-full flex-col items-center gap-2">
+              <span className="rounded-full bg-primary-foreground px-4 py-1 font-display text-sm font-bold uppercase tracking-wider text-primary shadow-soft">Aanbevolen</span>
+              <button onClick={onStart} className="w-full rounded-full bg-ix-yellow px-6 py-5 text-center font-display text-2xl font-semibold text-ix-purple-deep shadow-pop transition hover:-translate-y-1">
                 Maak mijn persoonlijke route →
               </button>
               <span className="text-sm opacity-90">Vier korte vragen voor een tour die bij jouw bedrijf past.</span>
             </div>
-            <div className="flex flex-col items-start">
-              <button onClick={onTour} className="rounded-full border-2 border-primary-foreground px-7 py-3 font-display text-lg font-semibold text-primary-foreground transition hover:bg-primary-foreground hover:text-primary">
+            <div className="flex w-full flex-col items-center">
+              <button onClick={onTour} className="w-full rounded-full border-2 border-primary-foreground px-7 py-3 font-display text-lg font-semibold text-primary-foreground transition hover:bg-primary-foreground hover:text-primary">
                 Direct naar de 360°-tour →
               </button>
               <span className="mt-2 text-sm opacity-90">Zonder vragen in te vullen.</span>
             </div>
           </div>
+        </div>
         </div>
         <p className="relative z-10 text-sm opacity-90">iXperium – Centre of Expertise · ± 6 minuten · werkt met muis, touch en VR-bril</p>
       </div>

@@ -13,3 +13,5 @@
 - [x] Een directe 360°-tour zonder vragen toevoegen en de persoonlijke route visueel aanbevelen.
 - [x] Beide startkeuzes en de spraakvoorkeur controleren.
 - [x] Het aanbevolen-label duidelijk laten contrasteren met de blauwe achtergrondcirkel.
+- [x] ‘Route op maat’ uit het label verwijderen, startkeuzes rechts uitlijnen en iXo groot erboven plaatsen.
+- [x] Nieuwe indeling, stemkeuze en beide startroutes op desktop en mobiel controleren.

@@ -250,3 +250,12 @@
   .ixo-guide { transition: none; }
   .ixo-swimmer { animation: none; }
 }
+
+/* Op het startscherm is iXo onderdeel van de rechterkolom, niet een hoek-overlay. */
+.ixo-guide.ixo-featured {
+  position: relative;
+  z-index: auto;
+  width: clamp(12rem, 22vw, 18rem);
+  min-height: 12rem;
+  transition: none;
+}

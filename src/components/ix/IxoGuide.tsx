@@ -13,12 +13,13 @@ function dutchVoice() {
 }
 
 /** Persoonlijke gids met opt-in Nederlandse spraak, leesbare ballon en rustige zwembeweging. */
-export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoiceEnabledChange, showBubble = true }: {
+export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoiceEnabledChange, showBubble = true, featured = false }: {
   message: string;
   home?: IxoCorner;
   voiceEnabled: boolean;
   onVoiceEnabledChange: (enabled: boolean) => void;
   showBubble?: boolean;
+  featured?: boolean;
 }) {
   const [visible, setVisible] = useState(true);
   const [speaking, setSpeaking] = useState(false);
@@ -84,7 +85,7 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
   }, [message, replay, voiceEnabled]);
 
   useEffect(() => {
-    if (visible || speaking || reducedMotion) return;
+    if (featured || visible || speaking || reducedMotion) return;
     let interval = 0;
     const move = () => setCorner((current) => corners[(corners.indexOf(current) + 1) % corners.length]!);
     const first = window.setTimeout(() => {
@@ -95,7 +96,7 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
       window.clearTimeout(first);
       window.clearInterval(interval);
     };
-  }, [visible, speaking, reducedMotion]);
+  }, [featured, visible, speaking, reducedMotion]);
 
   const repeat = () => setReplay((value) => value + 1);
 
@@ -112,7 +113,7 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
   const horizontal = corner.startsWith("left") ? "left" : "right";
 
   return (
-    <div className={`ixo-guide ixo-${corner} ${reducedMotion ? "ixo-reduced-motion" : ""}`} data-corner={corner}>
+    <div className={`ixo-guide ${featured ? "ixo-featured" : `ixo-${corner}`} ${reducedMotion ? "ixo-reduced-motion" : ""}`} data-corner={corner}>
       {visible && showBubble && (
         <div className={`ixo-bubble ixo-bubble-${vertical} ixo-bubble-${horizontal}`} role="status" aria-live="polite" aria-atomic="true">
           <span className="mb-1 block font-display text-xs font-bold uppercase tracking-widest text-primary">iXo · jouw gids</span>
@@ -121,13 +122,13 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
       )}
       <div className="ixo-swimmer">
         <button type="button" onClick={repeat} className="pointer-events-auto block w-full cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring" aria-label="Laat iXo dit opnieuw vertellen">
-          <img src={ixoAnimation.url} alt="" className="h-auto w-full select-none" draggable={false} />
+          <img src={ixoAnimation.url} alt="" fetchPriority={featured ? "high" : "auto"} className="h-auto w-full select-none" draggable={false} />
         </button>
       </div>
-      <button type="button" onClick={toggleSound} aria-label={voiceEnabled ? "Zet de stem van iXo uit" : "Zet de stem van iXo aan"} aria-pressed={voiceEnabled}
+      {!featured && <button type="button" onClick={toggleSound} aria-label={voiceEnabled ? "Zet de stem van iXo uit" : "Zet de stem van iXo aan"} aria-pressed={voiceEnabled}
         className="pointer-events-auto absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 border-primary bg-card text-primary shadow-soft transition hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring">
         {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-      </button>
+      </button>}
     </div>
   );
 }
