@@ -94,9 +94,16 @@ describe("iXo-gids", () => {
     expect(guide.style.getPropertyValue("--ixo-side")).toBe("");
     expect(parseFloat(guide.style.getPropertyValue("--ixo-yaw"))).toBeGreaterThan(0);
     expect(parseFloat(guide.style.getPropertyValue("--ixo-yaw"))).toBeLessThanOrEqual(5);
+    const driftX = parseFloat(guide.style.getPropertyValue("--ixo-drift-x"));
+    const driftY = parseFloat(guide.style.getPropertyValue("--ixo-drift-y"));
+    expect(driftX).toBeGreaterThan(0);
+    expect(driftX).toBeLessThanOrEqual(76);
+    expect(Math.abs(driftY)).toBeLessThanOrEqual(76);
     act(() => vi.advanceTimersByTime(3500));
     expect(Math.abs(parseFloat(guide.style.getPropertyValue("--ixo-eye-x")))).toBeLessThan(0.02);
     expect(Math.abs(parseFloat(guide.style.getPropertyValue("--ixo-yaw")))).toBeLessThan(0.025);
+    expect(Math.abs(parseFloat(guide.style.getPropertyValue("--ixo-drift-x")))).toBeLessThan(0.02);
+    expect(Math.abs(parseFloat(guide.style.getPropertyValue("--ixo-drift-y")))).toBeLessThan(0.02);
   });
 
   it("reageert niet op de cursor bij verminderde beweging", () => {
@@ -110,5 +117,7 @@ describe("iXo-gids", () => {
     fireEvent(window, event);
     expect(container.querySelector<HTMLDivElement>(".ixo-guide")!.style.getPropertyValue("--ixo-eye-x")).toBe("");
     expect(container.querySelector<HTMLDivElement>(".ixo-guide")!.style.getPropertyValue("--ixo-yaw")).toBe("");
+    expect(container.querySelector<HTMLDivElement>(".ixo-guide")!.style.getPropertyValue("--ixo-drift-x")).toBe("");
+    expect(container.querySelector<HTMLDivElement>(".ixo-guide")!.style.getPropertyValue("--ixo-drift-y")).toBe("");
   });
 });

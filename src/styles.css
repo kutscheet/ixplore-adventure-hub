@@ -218,6 +218,7 @@
 .ixo-right-top, .ixo-right-bottom { --ixo-side: 1; }
 .ixo-left-top, .ixo-right-top { --ixo-position: 0; }
 .ixo-left-bottom, .ixo-right-bottom { --ixo-position: 1; }
+.ixo-drift { transform: translate3d(var(--ixo-drift-x, 0px), var(--ixo-drift-y, 0px), 0); }
 .ixo-swimmer { position: relative; animation: ixo-bob 5.5s ease-in-out infinite; }
 .ixo-character {
   transform-origin: 50% 45%;
@@ -263,6 +264,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ixo-guide { transition: none; }
+  .ixo-drift { transform: none; }
   .ixo-swimmer { animation: none; }
   .ixo-character { transform: none; }
 }

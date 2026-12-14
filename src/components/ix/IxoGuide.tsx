@@ -27,28 +27,73 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
   const activeUtterance = useRef<SpeechSynthesisUtterance | null>(null);
   const guide = useRef<HTMLDivElement>(null);
   const pupils = useRef<SVGGElement>(null);
-  // Pupil motion and gentle tilt share easing; the guide's layout position stays fixed.
+  // iXo never drifts over page content: keep a cached list of the text and controls around him.
+  const obstacles = useRef<DOMRect[]>([]);
+  useEffect(() => {
+    const collect = () => {
+      const nodes = document.querySelectorAll<HTMLElement>(
+        "main button, main a, main h1, main h2, main h3, main p, main legend, main label",
+      );
+      const rects: DOMRect[] = [];
+      nodes.forEach((item) => {
+        if (item.closest(".ixo-guide")) return;
+        const rect = item.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) rects.push(rect);
+      });
+      obstacles.current = rects;
+    };
+    collect();
+    let last = 0;
+    const onScroll = () => {
+      if (performance.now() - last < 120) return;
+      last = performance.now();
+      collect();
+    };
+    window.addEventListener("resize", collect);
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener("resize", collect);
+      window.removeEventListener("scroll", onScroll, { capture: true });
+    };
+  }, [message]);
+
+  // Pupil motion, gentle tilt and a small body drift share easing; the guide's layout position stays fixed.
   useEffect(() => {
     const node = guide.current;
     if (!node || reducedMotion) return;
     const media = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    // 2 cm per axis, measured from iXo's own corner.
+    const MAX_DRIFT = 76;
+    const MARGIN = 8;
     let frame = 0;
     let idle = 0;
     let previous = 0;
     const position = { x: 0, y: 0 };
     const target = { x: 0, y: 0 };
+    const drift = { x: 0, y: 0 };
+    const driftTarget = { x: 0, y: 0 };
+    const coversContent = (left: number, top: number, width: number, height: number, x: number, y: number) =>
+      obstacles.current.some((rect) => {
+        const l = left + x;
+        const t = top + y;
+        return !(l + width <= rect.left || l >= rect.right || t + height <= rect.top || t >= rect.bottom);
+      });
     const animate = (time: number) => {
       const ease = 1 - Math.exp(-Math.min(64, time - previous || 16) / 180);
       previous = time;
       position.x += (target.x - position.x) * ease;
       position.y += (target.y - position.y) * ease;
+      drift.x += (driftTarget.x - drift.x) * ease;
+      drift.y += (driftTarget.y - drift.y) * ease;
       node.style.setProperty("--ixo-eye-x", `${position.x}px`);
       node.style.setProperty("--ixo-eye-y", `${position.y}px`);
       node.style.setProperty("--ixo-yaw", `${position.x * 1.25}deg`);
       node.style.setProperty("--ixo-pitch", `${-position.y}deg`);
       node.style.setProperty("--ixo-roll", `${position.x * 0.25}deg`);
+      node.style.setProperty("--ixo-drift-x", `${drift.x}px`);
+      node.style.setProperty("--ixo-drift-y", `${drift.y}px`);
       pupils.current?.setAttribute("transform", `translate(${position.x} ${position.y})`);
-      if (Math.abs(target.x - position.x) + Math.abs(target.y - position.y) > 0.01) {
+      if (Math.abs(target.x - position.x) + Math.abs(target.y - position.y) + Math.abs(driftTarget.x - drift.x) + Math.abs(driftTarget.y - drift.y) > 0.01) {
         frame = window.requestAnimationFrame(animate);
       } else {
         frame = 0;
@@ -57,15 +102,31 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
     const start = () => {
       if (!frame) { previous = 0; frame = window.requestAnimationFrame(animate); }
     };
-    const rest = () => { target.x = 0; target.y = 0; start(); };
+    const rest = () => { target.x = 0; target.y = 0; driftTarget.x = 0; driftTarget.y = 0; start(); };
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse" || !media.matches) return;
-      const bounds = node.getBoundingClientRect();
-      const dx = event.clientX - (bounds.left + bounds.width / 2);
-      const dy = event.clientY - (bounds.top + bounds.width * 83 / 260);
+      const swimmer = node.querySelector<HTMLElement>(".ixo-swimmer");
+      const bounds = (swimmer ?? node).getBoundingClientRect();
+      // The measured box already contains the current drift; subtract it to reach the home corner.
+      const left = bounds.left - drift.x;
+      const top = bounds.top - drift.y;
+      const dx = event.clientX - (left + bounds.width / 2);
+      const dy = event.clientY - (top + bounds.width * 83 / 260);
       const distance = Math.max(180, Math.hypot(dx, dy));
       target.x = dx / distance * 4;
       target.y = dy / distance * 3;
+      // iXo may never be pushed out of view by his own movement.
+      const minX = MARGIN - left;
+      const maxX = window.innerWidth - MARGIN - left - bounds.width;
+      const minY = MARGIN - top;
+      const maxY = window.innerHeight - MARGIN - top - bounds.height;
+      driftTarget.x = Math.min(maxX, Math.max(minX, (dx / distance) * MAX_DRIFT));
+      driftTarget.y = Math.min(maxY, Math.max(minY, (dy / distance) * MAX_DRIFT));
+      // Shorten the same direction until iXo is clear of the text and buttons around him.
+      for (let i = 0; i < 6 && coversContent(left, top, bounds.width, bounds.height, driftTarget.x, driftTarget.y); i += 1) {
+        driftTarget.x *= 0.5;
+        driftTarget.y *= 0.5;
+      }
       start();
       window.clearTimeout(idle);
       idle = window.setTimeout(rest, 2400);
@@ -82,6 +143,8 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
       node.style.removeProperty("--ixo-yaw");
       node.style.removeProperty("--ixo-pitch");
       node.style.removeProperty("--ixo-roll");
+      node.style.removeProperty("--ixo-drift-x");
+      node.style.removeProperty("--ixo-drift-y");
       pupils.current?.removeAttribute("transform");
     };
   }, [reducedMotion]);
@@ -173,7 +236,8 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
           {message}
         </div>
       )}
-      <div className="ixo-swimmer">
+      <div className="ixo-drift">
+        <div className="ixo-swimmer">
         <button type="button" onClick={repeat} className="ixo-character pointer-events-auto relative block w-full cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring" aria-label="Laat iXo dit opnieuw vertellen">
           <img src={ixoStill.url} alt="" width={260} height={368} fetchPriority="high" className="h-auto w-full select-none" draggable={false} />
           <svg className="ixo-eyes" viewBox="0 0 260 368" aria-hidden="true">
@@ -189,6 +253,7 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
             </g>
           </svg>
         </button>
+        </div>
       </div>
       {!featured && <button type="button" onClick={toggleSound} aria-label={voiceEnabled ? "Zet de stem van iXo uit" : "Zet de stem van iXo aan"} aria-pressed={voiceEnabled}
         className="pointer-events-auto absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 border-primary bg-card text-primary shadow-soft transition hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring">
