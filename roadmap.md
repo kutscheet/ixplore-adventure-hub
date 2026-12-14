@@ -27,3 +27,6 @@
 - [x] Automatische beweging, verminderde beweging, iXo en de tourbediening controleren op groot en klein scherm.
 - [x] iXo de cursor vertraagd op afstand laten volgen, met een kleine beweging op het startscherm.
 - [x] Cursorafstand, zichtbaarheid, herhalen en verminderde beweging controleren.
+
+- [x] Cursorachtervolging vervangen door subtiele oogbewegingen met terugkijken na een pauze.
+- [x] iXo en zijn ballon buiten de bediening houden en op desktop, mobiel en met verminderde beweging controleren.

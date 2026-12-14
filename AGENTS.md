@@ -32,8 +32,8 @@ use the editor.
 - Render lab panoramas as one disposable cylindrical photo mesh with aspect-preserving dimensions from `src/lib/panorama.ts`, over a photo-free white sky; cancel pending image loads on lab changes to prevent stale or mixed photos.
 - For U-Shape only, prepare a canvas texture with the sharp source centered at its original proportions and blurred source-derived padding, matching the startpoint treatment without changing the asset or other labs.
 - Keep iXo's supplied dialogue and personalization in `src/lib/ixo-dialogue.ts`; `IxoGuide` owns synchronized speech, transient bubbles and reduced-motion-aware swimming.
-- Use IxoGuide's in-flow featured variant on the welcome screen; keep corner swimming for subsequent steps so the start choices stay aligned and unobstructed.
+- Use IxoGuide's in-flow featured variant on welcome and a reserved bottom strip on subsequent steps so the guide cannot obstruct page controls.
 - Keep RouteLoading as a transient technology-to-route transition in Experience, not a persisted step; all forward paths share it without changing the route calculation or direct tour.
 - Share presentation-only card tilt handlers in `src/lib/card-tilt.ts`; scoped CSS provides gentle automatic drift and mouse tilt, with all card motion disabled for reduced motion.
 - Measure the corner IxoGuide height with ResizeObserver and use it in viewport-relative bottom positioning so the entire guide stays visible as images load and screens resize.
-- IxoGuide owns disposable, eased pointer-follow animation; use bounded normalized positions for corner guides and small in-flow offsets for the featured guide to preserve layout and reduced motion.
+- IxoGuide uses a still frame of the supplied character with a separate SVG pupil layer; only bounded pupils follow mouse movement and reset after idle, preserving the character position and reduced motion.

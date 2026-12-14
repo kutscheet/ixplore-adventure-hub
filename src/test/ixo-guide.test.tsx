@@ -31,6 +31,8 @@ describe("iXo-gids", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.clearAllMocks();
     vi.unstubAllGlobals();
   });
@@ -68,5 +70,39 @@ describe("iXo-gids", () => {
 
     rerender(<IxoGuide message="Uitleg." voiceEnabled onVoiceEnabledChange={onVoiceEnabledChange} />);
     expect(speak).toHaveBeenCalledTimes(1);
+  });
+
+  it("beweegt alleen de ogen subtiel en kijkt na stilstand weer naar voren", () => {
+    vi.useFakeTimers();
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      matches: !query.includes("reduce)"), media: query, onchange: null,
+      addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => true,
+    }));
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => window.setTimeout(() => callback(performance.now()), 16));
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => window.clearTimeout(id));
+    const { container } = render(<IxoGuide message="Welkom." featured voiceEnabled={false} onVoiceEnabledChange={vi.fn()} />);
+    const guide = container.querySelector<HTMLDivElement>(".ixo-guide")!;
+    const event = new Event("pointermove");
+    Object.assign(event, { pointerType: "mouse", clientX: 1000, clientY: 500 });
+    act(() => { window.dispatchEvent(event); vi.advanceTimersByTime(1200); });
+    const x = parseFloat(guide.style.getPropertyValue("--ixo-eye-x"));
+    expect(x).toBeGreaterThan(0);
+    expect(x).toBeLessThanOrEqual(1.8);
+    expect(guide.style.transform).toBe("");
+    expect(guide.style.getPropertyValue("--ixo-side")).toBe("");
+    act(() => vi.advanceTimersByTime(3500));
+    expect(Math.abs(parseFloat(guide.style.getPropertyValue("--ixo-eye-x")))).toBeLessThan(0.02);
+  });
+
+  it("reageert niet op de cursor bij verminderde beweging", () => {
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      matches: query.includes("reduce)"), media: query, onchange: null,
+      addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => true,
+    }));
+    const { container } = render(<IxoGuide message="Welkom." voiceEnabled={false} onVoiceEnabledChange={vi.fn()} />);
+    const event = new Event("pointermove");
+    Object.assign(event, { pointerType: "mouse", clientX: 1000, clientY: 500 });
+    fireEvent(window, event);
+    expect(container.querySelector<HTMLDivElement>(".ixo-guide")!.style.getPropertyValue("--ixo-eye-x")).toBe("");
   });
 });

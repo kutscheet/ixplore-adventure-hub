@@ -212,10 +212,9 @@
   left: calc(1rem + (100vw - var(--ixo-width) - 2rem) * var(--ixo-side));
   pointer-events: none;
   top: max(5rem, calc(5rem + (100dvh - var(--ixo-height) - var(--ixo-edge) - 5rem) * var(--ixo-position)));
-  transition: --ixo-side 7s cubic-bezier(.45,.05,.25,1), --ixo-position 7s cubic-bezier(.45,.05,.25,1);
+  transition: none;
 }
 .ixo-left-top, .ixo-left-bottom { --ixo-side: 0; }
-.ixo-guide[data-following="true"] { transition: none; }
 .ixo-right-top, .ixo-right-bottom { --ixo-side: 1; }
 .ixo-left-top, .ixo-right-top { --ixo-position: 0; }
 .ixo-left-bottom, .ixo-right-bottom { --ixo-position: 1; }
@@ -240,8 +239,8 @@
 .ixo-bubble-left { left: calc(100% + .75rem); }
 .ixo-bubble-right { right: calc(100% + .75rem); }
 @keyframes ixo-bob {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-10px) rotate(2deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
 @media (max-width: 639px) {
   .ixo-guide { --ixo-width: 4.5rem; }
@@ -261,6 +260,36 @@
 @media (prefers-reduced-motion: reduce) {
   .ixo-guide { transition: none; }
   .ixo-swimmer { animation: none; }
+}
+
+/* A dedicated bottom strip keeps the guide and its explanation off page controls. */
+.ixo-guide:not(.ixo-featured) {
+  --ixo-width: 5.5rem;
+  left: auto;
+  right: 1.5rem;
+  top: auto;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+.ixo-guide:not(.ixo-featured) .ixo-bubble {
+  top: auto;
+  bottom: 0;
+  left: auto;
+  right: calc(100% + .75rem);
+  max-height: 7rem;
+}
+body:has(.ixo-guide:not(.ixo-featured)) main {
+  padding-bottom: 11rem;
+}
+body:has(.ixo-guide:not(.ixo-featured)) main:has(.ixo-guide) {
+  height: calc(100dvh - 62px - 11rem);
+  padding-bottom: 0;
+}
+.ixo-eyes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ixo-pupils { transform: translate(var(--ixo-eye-x, 0px), var(--ixo-eye-y, 0px)); }
+@media (max-width: 639px) {
+  .ixo-guide:not(.ixo-featured) { --ixo-width: 4.5rem; }
+  body:has(.ixo-guide:not(.ixo-featured)) main { padding-bottom: 9rem; }
+  body:has(.ixo-guide:not(.ixo-featured)) main:has(.ixo-guide) { height: calc(100dvh - 62px - 9rem); padding-bottom: 0; }
 }
 
 /* Op het startscherm is iXo onderdeel van de rechterkolom, niet een hoek-overlay. */

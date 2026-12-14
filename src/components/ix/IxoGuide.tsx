@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import ixoAnimation from "@/assets/ixo-swim.webp.asset.json";
+import ixoStill from "@/assets/ixo-still.png.asset.json";
 
 export type IxoCorner = "left-top" | "right-top" | "left-bottom" | "right-bottom";
-
-const corners: IxoCorner[] = ["left-bottom", "right-bottom", "right-top", "left-top"];
 
 function dutchVoice() {
   const voices = window.speechSynthesis.getVoices();
@@ -24,75 +22,60 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
   const [visible, setVisible] = useState(true);
   const [speaking, setSpeaking] = useState(false);
   const [replay, setReplay] = useState(0);
-  const [corner, setCorner] = useState<IxoCorner>(home);
+  const corner = home;
   const [reducedMotion, setReducedMotion] = useState(false);
   const activeUtterance = useRef<SpeechSynthesisUtterance | null>(null);
   const guide = useRef<HTMLDivElement>(null);
-  const [following, setFollowing] = useState(false);
-
+  // Only the pupils react: the character and its controls remain in their reserved space.
   useEffect(() => {
     const node = guide.current;
     if (!node || reducedMotion) return;
     const media = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     let frame = 0;
+    let idle = 0;
     let previous = 0;
-    let target: { x: number; y: number } | null = null;
-    let position: { x: number; y: number } | null = null;
+    const position = { x: 0, y: 0 };
+    const target = { x: 0, y: 0 };
     const animate = (time: number) => {
-      if (!target || !position) return;
-      const ease = 1 - Math.exp(-Math.min(64, time - previous || 16) / 280);
+      const ease = 1 - Math.exp(-Math.min(64, time - previous || 16) / 180);
       previous = time;
       position.x += (target.x - position.x) * ease;
       position.y += (target.y - position.y) * ease;
-      if (featured) {
-        node.style.transform = `translate(${position.x}px, ${position.y}px)`;
+      node.style.setProperty("--ixo-eye-x", `${position.x}px`);
+      node.style.setProperty("--ixo-eye-y", `${position.y}px`);
+      if (Math.abs(target.x - position.x) + Math.abs(target.y - position.y) > 0.01) {
+        frame = window.requestAnimationFrame(animate);
       } else {
-        node.style.setProperty("--ixo-side", `${position.x}`);
-        node.style.setProperty("--ixo-position", `${position.y}`);
+        frame = 0;
       }
-      if (Math.abs(target.x - position.x) + Math.abs(target.y - position.y) > 0.001) frame = window.requestAnimationFrame(animate);
-      else frame = 0;
     };
-    const move = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || !media.matches || (!featured && showBubble && visible) || speaking || node.contains(event.target as Node)) return;
-      if (!position) {
-        const style = window.getComputedStyle(node);
-        position = featured ? { x: 0, y: 0 } : {
-          x: Number(style.getPropertyValue("--ixo-side")),
-          y: Number(style.getPropertyValue("--ixo-position")),
-        };
-      }
-      if (featured) {
-        const bounds = node.getBoundingClientRect();
-        const x = Math.max(-24, Math.min(24, (event.clientX - window.innerWidth / 2) * 0.04));
-        const y = Math.max(-16, Math.min(16, (event.clientY - window.innerHeight / 2) * 0.04));
-        target = {
-          x: Math.max(position.x + 16 - bounds.left, Math.min(x, position.x + window.innerWidth - 16 - bounds.right)),
-          y: Math.max(position.y + 16 - bounds.top, Math.min(y, position.y + window.innerHeight - 24 - bounds.bottom)),
-        };
-      } else {
-        const x = event.clientX + (event.clientX < window.innerWidth / 2 ? 180 : -180) - node.offsetWidth / 2;
-        const y = event.clientY + (event.clientY < window.innerHeight / 2 ? 100 : -100) - node.offsetHeight / 2;
-        target = {
-          x: Math.max(0, Math.min(1, (x - 16) / Math.max(1, window.innerWidth - node.offsetWidth - 32))),
-          y: Math.max(0, Math.min(1, (y - 80) / Math.max(1, window.innerHeight - node.offsetHeight - 104))),
-        };
-      }
-      node.dataset["following"] = "true";
-      setFollowing(true);
+    const start = () => {
       if (!frame) { previous = 0; frame = window.requestAnimationFrame(animate); }
     };
+    const rest = () => { target.x = 0; target.y = 0; start(); };
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || !media.matches) return;
+      const bounds = node.getBoundingClientRect();
+      const dx = event.clientX - (bounds.left + bounds.width / 2);
+      const dy = event.clientY - (bounds.top + bounds.width * 83 / 260);
+      const distance = Math.max(180, Math.hypot(dx, dy));
+      target.x = dx / distance * 1.8;
+      target.y = dy / distance * 1.5;
+      start();
+      window.clearTimeout(idle);
+      idle = window.setTimeout(rest, 2400);
+    };
     window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("blur", rest);
     return () => {
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("blur", rest);
       window.cancelAnimationFrame(frame);
-      delete node.dataset["following"];
-      node.style.removeProperty("--ixo-side");
-      node.style.removeProperty("--ixo-position");
-      node.style.removeProperty("transform");
-      setFollowing(false);
+      window.clearTimeout(idle);
+      node.style.removeProperty("--ixo-eye-x");
+      node.style.removeProperty("--ixo-eye-y");
     };
-  }, [featured, reducedMotion, visible, showBubble, speaking]);
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (featured || !guide.current) return;
@@ -113,7 +96,6 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
   }, []);
 
   useEffect(() => {
-    setCorner(home);
     setVisible(true);
 
     let finished = false;
@@ -160,20 +142,6 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
     };
   }, [message, replay, voiceEnabled]);
 
-  useEffect(() => {
-    if (featured || following || visible || speaking || reducedMotion) return;
-    let interval = 0;
-    const move = () => setCorner((current) => corners[(corners.indexOf(current) + 1) % corners.length]!);
-    const first = window.setTimeout(() => {
-      move();
-      interval = window.setInterval(move, 18000);
-    }, 5000);
-    return () => {
-      window.clearTimeout(first);
-      window.clearInterval(interval);
-    };
-  }, [featured, following, visible, speaking, reducedMotion]);
-
   const repeat = () => setReplay((value) => value + 1);
 
   const toggleSound = () => {
@@ -197,8 +165,20 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
         </div>
       )}
       <div className="ixo-swimmer">
-        <button type="button" onClick={repeat} className="pointer-events-auto block w-full cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring" aria-label="Laat iXo dit opnieuw vertellen">
-          <img src={ixoAnimation.url} alt="" fetchPriority={featured ? "high" : "auto"} className="h-auto w-full select-none" draggable={false} />
+        <button type="button" onClick={repeat} className="pointer-events-auto relative block w-full cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring" aria-label="Laat iXo dit opnieuw vertellen">
+          <img src={ixoStill.url} alt="" fetchPriority={featured ? "high" : "auto"} className="h-auto w-full select-none" draggable={false} />
+          <svg className="ixo-eyes" viewBox="0 0 260 368" aria-hidden="true">
+            <circle cx="108" cy="83" r="8" fill="#CD6FA3" />
+            <circle cx="151" cy="83" r="8" fill="#CD6FA3" />
+            <g className="ixo-pupils" fill="#424347">
+              <circle cx="108" cy="83" r="5.7" />
+              <circle cx="151" cy="83" r="5.7" />
+              <g fill="white" opacity="0.7">
+                <circle cx="106" cy="81" r="1.1" />
+                <circle cx="149" cy="81" r="1.1" />
+              </g>
+            </g>
+          </svg>
         </button>
       </div>
       {!featured && <button type="button" onClick={toggleSound} aria-label={voiceEnabled ? "Zet de stem van iXo uit" : "Zet de stem van iXo aan"} aria-pressed={voiceEnabled}
