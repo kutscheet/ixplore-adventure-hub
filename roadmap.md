@@ -34,3 +34,4 @@
 - [x] De voorbeeldzin bij vraag 3 verwijderen en de overgang, ogen en tekst in de preview controleren.
 - [x] iXo rustig laten zweven en subtiel naar de cursor laten kantelen met behoud van uiterlijk en vaste plek.
 - [x] Zweven, kanteling, laadscherm, telefoon en verminderde beweging controleren.
+- [x] iXo verdrietig laten kijken na "Zonder iXo verder" en dit op computer en telefoon controleren.

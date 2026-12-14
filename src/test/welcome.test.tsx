@@ -50,4 +50,15 @@ describe("iXo-instellingen", () => {
     renderSetup({ guideEnabled: false });
     expect(screen.getByRole("button", { name: "Stem aan" })).toBeDisabled();
   });
+
+  it("laat iXo verdrietig kijken als er zonder hem verder gaat", () => {
+    renderSetup({ guideEnabled: false });
+    expect(document.querySelector(".ixo-guide.ixo-sad")).not.toBeNull();
+  });
+
+  it("houdt iXo opgewekt als hij als gids meedoet", () => {
+    renderSetup();
+    expect(document.querySelector(".ixo-guide")).not.toBeNull();
+    expect(document.querySelector(".ixo-sad")).toBeNull();
+  });
 });

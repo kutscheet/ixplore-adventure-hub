@@ -224,6 +224,14 @@
   transform-origin: 50% 45%;
   transform: perspective(800px) rotateX(var(--ixo-pitch, 0deg)) rotateY(var(--ixo-yaw, 0deg)) rotateZ(var(--ixo-roll, 0deg));
 }
+/* Verdrietig: iXo laat zijn ogen hangen, een traan valt en hij zakt rustig in. */
+.ixo-slump { transform: translateY(0) rotate(0deg); transform-origin: 50% 90%; transition: transform .6s ease; }
+.ixo-sad .ixo-slump { transform: translateY(8px) rotate(-2.5deg); }
+.ixo-pupil-shift { transform: translateY(0); transition: transform .5s ease; }
+.ixo-sad .ixo-pupil-shift { transform: translateY(3px); }
+.ixo-sad-eyes { opacity: 0; transition: opacity .45s ease; }
+.ixo-sad .ixo-sad-eyes { opacity: 1; }
+.ixo-sad .ixo-swimmer { animation-duration: 8s; }
 .ixo-bubble {
   position: absolute;
   width: min(21rem, calc(100vw - 2rem));
@@ -267,6 +275,7 @@
   .ixo-drift { transform: none; }
   .ixo-swimmer { animation: none; }
   .ixo-character { transform: none; }
+  .ixo-slump, .ixo-pupil-shift, .ixo-sad-eyes { transition: none; }
 }
 
 /* A dedicated bottom strip keeps the guide and its explanation off page controls. */

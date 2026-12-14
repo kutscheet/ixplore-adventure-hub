@@ -202,7 +202,7 @@ export function GuideSetup({ guideEnabled, voiceEnabled, onGuideEnabledChange, o
         </div>
       </div>
       <div className="flex min-w-0 justify-center">
-        {guideEnabled && <IxoGuide message={IXO_INTRODUCTION} featured showBubble={false} voiceEnabled={voiceEnabled} onVoiceEnabledChange={onVoiceEnabledChange} />}
+        <IxoGuide message={IXO_INTRODUCTION} featured showBubble={false} mood={guideEnabled ? "neutral" : "sad"} voiceEnabled={voiceEnabled} onVoiceEnabledChange={onVoiceEnabledChange} />
       </div>
     </main>
   );

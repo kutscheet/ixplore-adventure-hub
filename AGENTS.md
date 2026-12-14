@@ -39,3 +39,4 @@ use the editor.
 - IxoGuide uses the supplied still character and SVG pupils; shared easing drives bounded pupil motion and inner-character tilt, while outer idle float preserves layout and disables all motion for reduced motion.
 - Let IxoGuide drift at most 2 cm per axis from its own corner toward the cursor, clamped by the viewport and by cached content rectangles so the guide never covers text or controls.
 - Keep the same IxoGuide instance through technology, RouteLoading and route; focus the loading heading once with preventScroll to avoid animation resets and scroll jumps.
+- Keep iXo's sad reaction to "Zonder iXo verder" in IxoGuide's `mood` prop: drooping eyelids, lowered pupils, a tear and a small slump, with no bubble and no change to his neutral look elsewhere.

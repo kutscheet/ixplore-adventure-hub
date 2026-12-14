@@ -4,6 +4,9 @@ import ixoStill from "@/assets/ixo-still.png.asset.json";
 
 export type IxoCorner = "left-top" | "right-top" | "left-bottom" | "right-bottom";
 
+/** iXo's uitdrukking; "sad" laat zijn ogen hangen, een traan vallen en hem inzakken. */
+export type IxoMood = "neutral" | "sad";
+
 function dutchVoice() {
   const voices = window.speechSynthesis.getVoices();
   return voices.find((voice) => voice.lang.toLowerCase() === "nl-nl")
@@ -11,13 +14,14 @@ function dutchVoice() {
 }
 
 /** Persoonlijke gids met opt-in Nederlandse spraak, leesbare ballon en rustige zwembeweging. */
-export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoiceEnabledChange, showBubble = true, featured = false }: {
+export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoiceEnabledChange, showBubble = true, featured = false, mood = "neutral" }: {
   message: string;
   home?: IxoCorner;
   voiceEnabled: boolean;
   onVoiceEnabledChange: (enabled: boolean) => void;
   showBubble?: boolean;
   featured?: boolean;
+  mood?: IxoMood;
 }) {
   const [visible, setVisible] = useState(true);
   const [speaking, setSpeaking] = useState(false);
@@ -229,7 +233,7 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
   const horizontal = corner.startsWith("left") ? "left" : "right";
 
   return (
-    <div ref={guide} className={`ixo-guide ${featured ? "ixo-featured" : `ixo-${corner}`} ${reducedMotion ? "ixo-reduced-motion" : ""}`} data-corner={corner}>
+    <div ref={guide} className={`ixo-guide ${featured ? "ixo-featured" : `ixo-${corner}`} ${mood === "sad" ? "ixo-sad" : ""} ${reducedMotion ? "ixo-reduced-motion" : ""}`} data-corner={corner}>
       {visible && showBubble && (
         <div className={`ixo-bubble ixo-bubble-${vertical} ixo-bubble-${horizontal}`} role="status" aria-live="polite" aria-atomic="true">
           <span className="mb-1 block font-display text-xs font-bold uppercase tracking-widest text-primary">iXo · jouw gids</span>
@@ -237,22 +241,34 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
         </div>
       )}
       <div className="ixo-drift">
+        <div className="ixo-slump">
         <div className="ixo-swimmer">
         <button type="button" onClick={repeat} className="ixo-character pointer-events-auto relative block w-full cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring" aria-label="Laat iXo dit opnieuw vertellen">
           <img src={ixoStill.url} alt="" width={260} height={368} fetchPriority="high" className="h-auto w-full select-none" draggable={false} />
           <svg className="ixo-eyes" viewBox="0 0 260 368" aria-hidden="true">
             <circle cx="108" cy="83" r="8.5" fill="#CD6FA3" />
             <circle cx="151" cy="83" r="8.5" fill="#CD6FA3" />
-            <g ref={pupils} className="ixo-pupils" fill="#424347">
-              <circle cx="108" cy="83" r="4.5" />
-              <circle cx="151" cy="83" r="4.5" />
-              <g fill="white" opacity="0.7">
-                <circle cx="106" cy="81" r="1.1" />
-                <circle cx="149" cy="81" r="1.1" />
+            <g className="ixo-pupil-shift">
+              <g ref={pupils} className="ixo-pupils" fill="#424347">
+                <circle cx="108" cy="83" r="4.5" />
+                <circle cx="151" cy="83" r="4.5" />
+                <g fill="white" opacity="0.7">
+                  <circle cx="106" cy="81" r="1.1" />
+                  <circle cx="149" cy="81" r="1.1" />
+                </g>
               </g>
+            </g>
+            {/* Verdrietige blik: hangende oogleden met de buitenhoek naar beneden, een lagere pupil en een traan. */}
+            <g className="ixo-sad-eyes">
+              <path d="M99 68 L117 68 L117 76 L99 82 Z" fill="#D66BA6" />
+              <path d="M143 68 L161 68 L161 82 L143 76 Z" fill="#D66BA6" />
+              <path d="M99 82 L117 76" stroke="#7E3562" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M143 76 L161 82" stroke="#7E3562" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M101 89 C96 96 96 102 101 103 C106 102 106 96 101 89 Z" fill="#8FD3E8" />
             </g>
           </svg>
         </button>
+        </div>
         </div>
       </div>
       {!featured && <button type="button" onClick={toggleSound} aria-label={voiceEnabled ? "Zet de stem van iXo uit" : "Zet de stem van iXo aan"} aria-pressed={voiceEnabled}
