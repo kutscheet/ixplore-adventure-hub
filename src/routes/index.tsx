@@ -16,6 +16,7 @@ import tourBegin from "@/assets/ixperium-tour-begin.mp3.asset.json";
 import techPlaceholder from "@/assets/tech-placeholder.jpg.asset.json";
 import ushapeAudio from "@/assets/ushape-tour.mp3.asset.json";
 import { IxoGuide } from "@/components/ix/IxoGuide";
+import { RouteLoading } from "@/components/ix/RouteLoading";
 import { IXO_CLOSING, IXO_INTRODUCTION, IXO_QUESTIONS, IXO_ROUTE, IXO_TOUR_START, stepDialogue } from "@/lib/ixo-dialogue";
 
 export const Route = createFileRoute("/")({
@@ -53,6 +54,7 @@ const KEY = "ixplore-state-v1";
 function Experience() {
   const [s, setS] = useState<State>(initial);
   const [loaded, setLoaded] = useState(false);
+  const [routeLoading, setRouteLoading] = useState(false);
   useEffect(() => {
     try { const raw = sessionStorage.getItem(KEY); if (raw) setS({ ...initial, ...JSON.parse(raw) }); } catch { /* ignore */ }
     setLoaded(true);
@@ -62,12 +64,18 @@ function Experience() {
   const set = (p: Partial<State>) => setS((o) => ({ ...o, ...p }));
   const setA = (p: Partial<Answers>) => setS((o) => ({ ...o, answers: { ...o.answers, ...p } }));
   const idx = STEPS.indexOf(s.step);
-  const go = (step: Step) => { set({ step }); if (typeof window !== "undefined") window.scrollTo({ top: 0 }); };
+  const go = (step: Step) => {
+    if (s.step === "technologie" && step === "route") setRouteLoading(true);
+    else set({ step });
+    window.scrollTo({ top: 0 });
+  };
   const next = () => go(STEPS[Math.min(idx + 1, STEPS.length - 1)]!);
   const back = () => go(STEPS[Math.max(idx - 1, 0)]!);
   const restart = () => { sessionStorage.removeItem(KEY); setS(initial); };
 
   if (s.step === "welkom") return <Welcome onStart={next} onTour={() => go("tour")} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />;
+
+  if (routeLoading) return <RouteLoading onComplete={() => { setRouteLoading(false); set({ step: "route" }); }} />;
 
   const dialogue = s.step === "tour" ? null : s.step === "samenwerking" ? IXO_CLOSING : stepDialogue(s.step, s.answers);
 

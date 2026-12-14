@@ -15,3 +15,6 @@
 - [x] Het aanbevolen-label duidelijk laten contrasteren met de blauwe achtergrondcirkel.
 - [x] ‘Route op maat’ uit het label verwijderen, startkeuzes rechts uitlijnen en iXo groot erboven plaatsen.
 - [x] Nieuwe indeling, stemkeuze en beide startroutes op desktop en mobiel controleren.
+
+- [x] Kort laadscherm met teller en stappen toevoegen tussen technologie en persoonlijke route.
+- [x] Automatisch doorgaan, handmatig doorgaan en overslaan controleren, ook op mobiel.
