@@ -25,3 +25,5 @@
 - [x] De laadkaart en vier labkaarten rustig automatisch laten bewegen zonder muis.
 - [x] iXo binnen de schermranden houden op basis van zijn werkelijke hoogte en ook op het laadscherm tonen.
 - [x] Automatische beweging, verminderde beweging, iXo en de tourbediening controleren op groot en klein scherm.
+- [x] iXo de cursor vertraagd op afstand laten volgen, met een kleine beweging op het startscherm.
+- [x] Cursorafstand, zichtbaarheid, herhalen en verminderde beweging controleren.

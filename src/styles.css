@@ -215,6 +215,7 @@
   transition: --ixo-side 7s cubic-bezier(.45,.05,.25,1), --ixo-position 7s cubic-bezier(.45,.05,.25,1);
 }
 .ixo-left-top, .ixo-left-bottom { --ixo-side: 0; }
+.ixo-guide[data-following="true"] { transition: none; }
 .ixo-right-top, .ixo-right-bottom { --ixo-side: 1; }
 .ixo-left-top, .ixo-right-top { --ixo-position: 0; }
 .ixo-left-bottom, .ixo-right-bottom { --ixo-position: 1; }
