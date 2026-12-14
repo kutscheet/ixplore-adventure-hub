@@ -18,3 +18,5 @@
 
 - [x] Kort laadscherm met teller en stappen toevoegen tussen technologie en persoonlijke route.
 - [x] Automatisch doorgaan, handmatig doorgaan en overslaan controleren, ook op mobiel.
+- [x] Alleen het laadscherm aanpassen aan adventure-atlas: donkere achtergrond, tellerkaart en vijf persoonlijke stappen.
+- [x] Het aangepaste laadscherm en de automatische overgang controleren op computer en mobiel.

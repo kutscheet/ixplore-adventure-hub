@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Circle } from "lucide-react";
+import { Check } from "lucide-react";
+import { emptyAnswers, type Answers } from "@/lib/experience";
 
 const DURATION = 2400;
-const phases = ["Jouw antwoorden meenemen", "Passende technologieën en labs combineren", "Je persoonlijke route klaarzetten"];
 
 /** Korte visuele overgang, geen percentage van een externe berekening. */
-export function RouteLoading({ onComplete }: { onComplete: () => void }) {
+export function RouteLoading({ onComplete, answers = emptyAnswers }: { onComplete: () => void; answers?: Answers }) {
+  const phases = [
+    answers.company.trim() ? `Profiel van ${answers.company.trim()} analyseren` : "Jouw bedrijfsprofiel analyseren",
+    answers.products.trim() ? `Kijken wat past bij “${answers.products.trim()}”` : "Kijken wat past bij jouw werkzaamheden",
+    answers.challenge.trim() ? `Oplossingen zoeken voor “${answers.challenge.trim()}”` : "Passende oplossingen zoeken",
+    "Technologieën matchen met onze labs",
+    "Jouw persoonlijke route samenstellen",
+  ];
   const [progress, setProgress] = useState(0);
   const complete = useRef(onComplete);
   complete.current = onComplete;
@@ -27,24 +34,31 @@ export function RouteLoading({ onComplete }: { onComplete: () => void }) {
   const active = Math.min(phases.length - 1, Math.floor(progress / (100 / phases.length)));
 
   return (
-    <main className="grid min-h-screen place-items-center bg-primary px-6 py-12 text-primary-foreground" aria-busy="true">
-      <section className="w-full max-w-lg text-center">
-        <p className="font-display text-sm font-bold uppercase tracking-widest text-ix-yellow">iXplore · jouw volgende stap</p>
-        <h1 className="mt-4 text-3xl font-bold sm:text-4xl" tabIndex={-1} ref={(node) => node?.focus()}>Je persoonlijke route krijgt vorm</h1>
-        <p className="mt-4 text-primary-foreground/85">Een momentje, we zetten je ontdekkingsroute klaar.</p>
-        <div className="my-8 font-display text-8xl font-semibold tracking-tighter text-ix-yellow sm:text-9xl" aria-hidden="true">{progress}<span className="ml-1 text-3xl">%</span></div>
-        <div className="h-2 overflow-hidden rounded-full bg-primary-foreground/15" aria-hidden="true">
-          <div className="h-full rounded-full bg-ix-yellow transition-[width] duration-100 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+    <main className="relative isolate grid min-h-[calc(100dvh-4.5rem)] place-items-center overflow-hidden bg-ix-purple-deep px-6 py-12 text-primary-foreground" aria-busy="true">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border-[22px] border-dashed border-ix-yellow/25" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-28 h-80 w-80 rounded-full bg-ix-cyan/15 blur-3xl" />
+      <section className="relative grid w-full max-w-5xl items-center gap-8 rounded-3xl border border-primary-foreground/10 bg-primary-foreground/[0.06] p-6 shadow-2xl sm:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] sm:gap-12 sm:p-12">
+        <div className="min-w-0">
+          <p className="font-semibold text-ix-cyan">Even geduld…</p>
+          <div className="font-display text-8xl font-bold leading-none tracking-tighter text-ix-yellow sm:text-9xl" aria-hidden="true">{progress}<span className="text-4xl">%</span></div>
+          <div className="mt-6 h-2 overflow-hidden rounded-full bg-primary-foreground/15" role="progressbar" aria-label="Jouw route samenstellen" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+            <div className="h-full rounded-full bg-ix-yellow transition-[width] duration-100 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+          </div>
         </div>
-        <ol className="mt-8 space-y-4 text-left">
+        <div className="min-w-0">
+        <h1 className="text-3xl font-bold sm:text-4xl" tabIndex={-1} ref={(node) => node?.focus()}>We maken jouw route</h1>
+        <ol className="mt-6 space-y-4 text-left">
           {phases.map((text, index) => (
-            <li key={text} className={`flex items-center gap-3 ${index <= active ? "text-primary-foreground" : "text-primary-foreground/60"}`} aria-current={index === active ? "step" : undefined}>
-              {index < active ? <Check className="h-5 w-5 shrink-0 text-ix-yellow" aria-hidden /> : <Circle className={`h-5 w-5 shrink-0 ${index === active ? "fill-ix-yellow text-ix-yellow" : ""}`} aria-hidden />}
-              <span className={index === active ? "font-semibold" : ""}>{text}</span>
+            <li key={text} className={`flex items-start gap-3 ${index <= active ? "text-primary-foreground" : "text-primary-foreground/60"}`} aria-current={index === active ? "step" : undefined}>
+              <span aria-hidden="true" className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold ${index <= active ? "border-ix-cyan text-ix-cyan" : "border-ix-cyan/40 text-ix-cyan/60"}`}>
+                {index < active ? <Check className="h-4 w-4" /> : index === active ? <span className="h-3 w-3 rounded-full bg-ix-cyan" /> : index + 1}
+              </span>
+              <span className={`min-w-0 break-words ${index === active ? "font-semibold" : ""}`}>{text}</span>
             </li>
           ))}
         </ol>
         <p className="sr-only" role="status" aria-live="polite">{phases[active]}</p>
+        </div>
       </section>
     </main>
   );

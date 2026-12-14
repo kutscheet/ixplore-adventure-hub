@@ -75,7 +75,12 @@ function Experience() {
 
   if (s.step === "welkom") return <Welcome onStart={next} onTour={() => go("tour")} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />;
 
-  if (routeLoading) return <RouteLoading onComplete={() => { setRouteLoading(false); set({ step: "route" }); }} />;
+  if (routeLoading) return (
+    <div className="min-h-screen bg-ix-purple-deep">
+      <Header idx={idx} step={s.step} onJump={() => {}} onRestart={() => { setRouteLoading(false); restart(); }} />
+      <RouteLoading answers={s.answers} onComplete={() => { setRouteLoading(false); set({ step: "route" }); }} />
+    </div>
+  );
 
   const dialogue = s.step === "tour" ? null : s.step === "samenwerking" ? IXO_CLOSING : stepDialogue(s.step, s.answers);
 
