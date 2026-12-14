@@ -34,10 +34,10 @@ export const Route = createFileRoute("/")({
   component: Experience,
 });
 
-const STEPS = ["welkom", "activiteit", "producten", "uitdaging", "technologie", "route", "tour", "samenwerking"] as const;
+const STEPS = ["welkom", "gids", "activiteit", "producten", "uitdaging", "technologie", "route", "tour", "samenwerking"] as const;
 type Step = (typeof STEPS)[number];
 const LABELS: Record<Step, string> = {
-  welkom: "Welkom", activiteit: "Bedrijfsnaam", producten: "Producten", uitdaging: "Uitdaging",
+  welkom: "Welkom", gids: "iXo", activiteit: "Bedrijfsnaam", producten: "Producten", uitdaging: "Uitdaging",
   technologie: "Technologie", route: "Jouw route", tour: "360° tour", samenwerking: "Samenwerken",
 };
 
@@ -48,8 +48,9 @@ interface State {
   visited: string[];
   saved: string[];
   voiceEnabled: boolean;
+  guideEnabled: boolean;
 }
-const initial: State = { step: "welkom", answers: emptyAnswers, lab: "robotics", visited: [], saved: [], voiceEnabled: false };
+const initial: State = { step: "welkom", answers: emptyAnswers, lab: "robotics", visited: [], saved: [], voiceEnabled: false, guideEnabled: true };
 const KEY = "ixplore-state-v1";
 
 function Experience() {
@@ -74,15 +75,20 @@ function Experience() {
   const back = () => go(STEPS[Math.max(idx - 1, 0)]!);
   const restart = () => { sessionStorage.removeItem(KEY); setS(initial); };
 
-  if (s.step === "welkom") return <Welcome onStart={next} onTour={() => go("tour")} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />;
+  if (s.step === "welkom") return <Welcome onStart={next} onTour={() => go("tour")} />;
 
-  const dialogue = routeLoading ? "We maken jouw route." : s.step === "tour" ? null : s.step === "samenwerking" ? IXO_CLOSING : stepDialogue(s.step, s.answers);
+  const dialogue = !s.guideEnabled ? null : routeLoading ? "We maken jouw route." : s.step === "tour" || s.step === "gids" ? null : s.step === "samenwerking" ? IXO_CLOSING : stepDialogue(s.step, s.answers);
 
   return (
     <div className={`min-h-screen ${routeLoading ? "bg-ix-purple-deep" : "bg-background text-foreground"}`}>
       <Header idx={idx} step={s.step} onJump={(st) => !routeLoading && (STEPS.indexOf(st) <= idx || s.answers.company) ? go(st) : null} onRestart={() => { setRouteLoading(false); restart(); }} />
       {dialogue && <IxoGuide message={dialogue} showBubble={!routeLoading} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} />}
       {routeLoading ? <RouteLoading answers={s.answers} onComplete={() => { setRouteLoading(false); set({ step: "route" }); }} /> : <>
+      {s.step === "gids" && (
+        <GuideSetup guideEnabled={s.guideEnabled} voiceEnabled={s.voiceEnabled}
+          onGuideEnabledChange={(guideEnabled) => set(guideEnabled ? { guideEnabled } : { guideEnabled, voiceEnabled: false })}
+          onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} onBack={back} onNext={next} />
+      )}
       {s.step === "activiteit" && (
         <QuestionShell n={1} title={IXO_QUESTIONS.company} sub="Zo maken we de rondleiding persoonlijk voor jullie bedrijf." onBack={back} onNext={next} canNext={!!s.answers.company.trim()}>
           <input aria-label="Bedrijfsnaam" autoFocus className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.company} onChange={(e) => setA({ company: e.target.value })} />
@@ -108,7 +114,7 @@ function Experience() {
         <Tour state={s} setLab={(lab) => set({ lab })}
           onVisit={(k) => setS((o) => (o.visited.includes(k) ? o : { ...o, visited: [...o.visited, k] }))}
           onSave={(k) => setS((o) => ({ ...o, saved: o.saved.includes(k) ? o.saved.filter((x) => x !== k) : [...o.saved, k] }))}
-          voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })}
+          guideEnabled={s.guideEnabled} voiceEnabled={s.voiceEnabled} onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })}
           onFinish={next} />
       )}
       {s.step === "samenwerking" && <Collaborate state={s} onBack={back} onRestart={restart} />}
@@ -118,16 +124,7 @@ function Experience() {
 }
 
 /* ---------- Welcome ---------- */
-export function Welcome({ onStart, onTour, voiceEnabled, onVoiceEnabledChange }: {
-  onStart: () => void;
-  onTour: () => void;
-  voiceEnabled: boolean;
-  onVoiceEnabledChange: (enabled: boolean) => void;
-}) {
-  const voiceButton = (selected: boolean) => selected
-    ? "border-primary-foreground bg-primary-foreground text-primary"
-    : "border-primary-foreground/60 text-primary-foreground hover:bg-primary-foreground/10";
-
+export function Welcome({ onStart, onTour }: { onStart: () => void; onTour: () => void }) {
   return (
     <main className="relative min-h-screen overflow-hidden bg-primary text-primary-foreground">
       <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-ix-yellow animate-float" />
@@ -135,52 +132,77 @@ export function Welcome({ onStart, onTour, voiceEnabled, onVoiceEnabledChange }:
       <div className="absolute bottom-24 right-[18%] h-40 w-40 rotate-12 rounded-[2.5rem] bg-ix-pink animate-float [animation-delay:1.5s]" />
       <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-6 py-8">
         <Logo className="h-10 self-start sm:h-12" />
-        <div className="grid items-center gap-10 py-12 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
-        <div className="min-w-0 animate-rise pt-40 md:pt-0">
+        <div className="max-w-3xl animate-rise py-16">
           <p className="mb-4 inline-block rounded-full bg-ix-yellow px-4 py-1 font-display text-ix-purple-deep">iXplore · 360° innovatiereis</p>
-          <h1 className="text-5xl font-bold leading-[0.95] sm:text-7xl md:text-5xl lg:text-6xl xl:text-7xl">
+          <h1 className="text-5xl font-bold leading-[0.95] sm:text-7xl lg:text-8xl">
             Ontdek niet alleen wat iXperium heeft,
             <span className="mt-2 block text-ix-yellow">maar wat jij ermee kunt doen.</span>
           </h1>
-          <p className="mt-7 max-w-xl text-lg opacity-90 sm:text-xl">
-            Kies een persoonlijke route langs technologieën die passen bij jouw bedrijf, of verken de labs direct vrij.
+          <p className="mt-8 max-w-xl text-lg opacity-90 sm:text-xl">
+            Beantwoord vier korte vragen. Daarna stap je in onze labs en zie je per technologie wat het voor jouw bedrijf betekent.
           </p>
-        </div>
-
-        <div className="flex min-w-0 flex-col items-center gap-6 text-center">
-          <IxoGuide message={IXO_INTRODUCTION} featured showBubble={false} voiceEnabled={voiceEnabled} onVoiceEnabledChange={onVoiceEnabledChange} />
-          <fieldset className="w-full">
-            <legend className="font-display text-sm font-semibold">Wil je dat iXo hardop met je meepraat?</legend>
-            <div className="mt-3 flex flex-wrap justify-center gap-3">
-              <button type="button" aria-pressed={voiceEnabled} onClick={() => onVoiceEnabledChange(true)}
-                className={`flex items-center gap-2 rounded-full border-2 px-5 py-2.5 font-semibold transition ${voiceButton(voiceEnabled)}`}>
-                <Volume2 className="h-5 w-5" aria-hidden /> Met stem
-              </button>
-              <button type="button" aria-pressed={!voiceEnabled} onClick={() => onVoiceEnabledChange(false)}
-                className={`flex items-center gap-2 rounded-full border-2 px-5 py-2.5 font-semibold transition ${voiceButton(!voiceEnabled)}`}>
-                <VolumeX className="h-5 w-5" aria-hidden /> Zonder stem
-              </button>
-            </div>
-          </fieldset>
-
-          <div className="flex w-full flex-col items-center gap-5">
-            <div className="flex w-full flex-col items-center gap-2">
-              <span className="rounded-full bg-primary-foreground px-4 py-1 font-display text-sm font-bold uppercase tracking-wider text-primary shadow-soft">Aanbevolen</span>
-              <button onClick={onStart} className="w-full rounded-full bg-ix-yellow px-6 py-5 text-center font-display text-2xl font-semibold text-ix-purple-deep shadow-pop transition hover:-translate-y-1">
-                Maak mijn persoonlijke route →
-              </button>
-              <span className="text-sm opacity-90">Vier korte vragen voor een tour die bij jouw bedrijf past.</span>
-            </div>
-            <div className="flex w-full flex-col items-center">
-              <button onClick={onTour} className="w-full rounded-full border-2 border-primary-foreground px-7 py-3 font-display text-lg font-semibold text-primary-foreground transition hover:bg-primary-foreground hover:text-primary">
-                Direct naar de 360°-tour →
-              </button>
-              <span className="mt-2 text-sm opacity-90">Zonder vragen in te vullen.</span>
-            </div>
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <button onClick={onStart} className="rounded-full bg-ix-yellow px-10 py-5 font-display text-2xl font-semibold text-ix-purple-deep shadow-pop transition hover:-translate-y-1">
+              Start mijn ontdekking →
+            </button>
+            <button onClick={onTour} className="relative z-10 rounded-full border-2 border-primary-foreground bg-primary px-7 py-3 font-display text-lg font-semibold text-primary-foreground transition hover:bg-primary-foreground hover:text-primary">
+              Direct naar de 360°-tour →
+            </button>
           </div>
         </div>
-        </div>
         <p className="relative z-10 text-sm opacity-90">iXperium – Centre of Expertise · ± 6 minuten · werkt met muis, touch en VR-bril</p>
+      </div>
+    </main>
+  );
+}
+
+/* ---------- iXo setup ---------- */
+export function GuideSetup({ guideEnabled, voiceEnabled, onGuideEnabledChange, onVoiceEnabledChange, onBack, onNext }: {
+  guideEnabled: boolean;
+  voiceEnabled: boolean;
+  onGuideEnabledChange: (enabled: boolean) => void;
+  onVoiceEnabledChange: (enabled: boolean) => void;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  const option = (selected: boolean) => `flex items-center justify-center gap-2 rounded-2xl border-2 px-5 py-4 font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${selected
+    ? "border-primary bg-primary text-primary-foreground"
+    : "border-border bg-card text-foreground hover:border-primary"}`;
+  return (
+    <main className="mx-auto grid max-w-5xl items-center gap-10 px-6 py-12 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="min-w-0 animate-rise">
+        <p className="font-display text-sm font-semibold uppercase tracking-wider text-primary">Persoonlijke instellingen</p>
+        <h1 className="mt-2 text-4xl font-bold leading-tight sm:text-5xl">Wil je iXo als persoonlijke gids?</h1>
+        <p className="mt-4 max-w-xl text-lg text-muted-foreground">iXo begeleidt je door de vragen en de tour. Je kunt ook zonder gids verder.</p>
+
+        <fieldset className="mt-8">
+          <legend className="font-display text-lg font-semibold">Gids</legend>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <button type="button" aria-pressed={guideEnabled} onClick={() => onGuideEnabledChange(true)} className={option(guideEnabled)}>iXo gebruiken</button>
+            <button type="button" aria-pressed={!guideEnabled} onClick={() => onGuideEnabledChange(false)} className={option(!guideEnabled)}>Zonder iXo verder</button>
+          </div>
+        </fieldset>
+
+        <fieldset className="mt-6" disabled={!guideEnabled}>
+          <legend className="font-display text-lg font-semibold">Stem van iXo</legend>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <button type="button" aria-pressed={guideEnabled && voiceEnabled} onClick={() => onVoiceEnabledChange(true)} className={option(guideEnabled && voiceEnabled)}>
+              <Volume2 className="h-5 w-5" aria-hidden /> Stem aan
+            </button>
+            <button type="button" aria-pressed={guideEnabled && !voiceEnabled} onClick={() => onVoiceEnabledChange(false)} className={option(guideEnabled && !voiceEnabled)}>
+              <VolumeX className="h-5 w-5" aria-hidden /> Stem uit
+            </button>
+          </div>
+          {!guideEnabled && <p className="mt-2 text-sm text-muted-foreground">De stem is alleen beschikbaar met iXo als gids.</p>}
+        </fieldset>
+
+        <div className="mt-10 flex items-center justify-between gap-4">
+          <button onClick={onBack} className="rounded-full px-5 py-3 font-semibold text-primary hover:bg-muted">← Terug</button>
+          <button onClick={onNext} className="rounded-full bg-primary px-8 py-4 font-display text-lg font-semibold text-primary-foreground shadow-pop transition hover:-translate-y-0.5">Volgende →</button>
+        </div>
+      </div>
+      <div className="flex min-w-0 justify-center">
+        {guideEnabled && <IxoGuide message={IXO_INTRODUCTION} featured showBubble={false} voiceEnabled={voiceEnabled} onVoiceEnabledChange={onVoiceEnabledChange} />}
       </div>
     </main>
   );
@@ -477,7 +499,8 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
 /* ---------- Tour ---------- */
 type TourStop = { lab: LabId; kind: "intro" | "spot" | "outro"; hid?: string };
 
-function Tour({ state, setLab, onVisit, onSave, onFinish, voiceEnabled, onVoiceEnabledChange }: {
+function Tour({ state, setLab, onVisit, onSave, onFinish, guideEnabled, voiceEnabled, onVoiceEnabledChange }: {
+  guideEnabled: boolean;
   state: State; setLab: (l: LabId) => void; onVisit: (k: string) => void; onSave: (k: string) => void; onFinish: () => void;
   voiceEnabled: boolean; onVoiceEnabledChange: (enabled: boolean) => void;
 }) {
@@ -556,7 +579,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish, voiceEnabled, onVoiceE
 
   return (
     <main className="flex h-[calc(100dvh-62px)] flex-col">
-      <IxoGuide message={guideMessage} voiceEnabled={voiceEnabled} onVoiceEnabledChange={onVoiceEnabledChange} />
+      {guideEnabled && <IxoGuide message={guideMessage} voiceEnabled={voiceEnabled} onVoiceEnabledChange={onVoiceEnabledChange} />}
       <div className="flex items-center gap-2 overflow-x-auto border-b border-border bg-card px-4 py-2">
         <button onClick={() => { setHub(true); setAuto(false); setActive(null); setFocus({ yaw: 0, pitch: 0 }); }}
           className={`flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 font-semibold transition ${hub ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>

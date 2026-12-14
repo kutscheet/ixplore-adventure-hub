@@ -1,44 +1,53 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { Welcome } from "@/routes/index";
+import { GuideSetup, Welcome } from "@/routes/index";
 
-function renderWelcome(overrides: Partial<React.ComponentProps<typeof Welcome>> = {}) {
-  const props = {
-    onStart: vi.fn(),
-    onTour: vi.fn(),
-    voiceEnabled: false,
-    onVoiceEnabledChange: vi.fn(),
-    ...overrides,
-  };
-  render(<Welcome {...props} />);
+describe("Startscherm", () => {
+  it("heeft geen keuze voor iXo of stem", () => {
+    render(<Welcome onStart={vi.fn()} onTour={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: /stem/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /iXo/ })).toBeNull();
+  });
+
+  it("opent de directe 360-tour zonder de vragen te starten", () => {
+    const onStart = vi.fn(); const onTour = vi.fn();
+    render(<Welcome onStart={onStart} onTour={onTour} />);
+    fireEvent.click(screen.getByRole("button", { name: "Direct naar de 360°-tour →" }));
+    expect(onTour).toHaveBeenCalledTimes(1);
+    expect(onStart).not.toHaveBeenCalled();
+  });
+
+  it("start de ontdekking via de hoofdknop", () => {
+    const onStart = vi.fn();
+    render(<Welcome onStart={onStart} onTour={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Start mijn ontdekking →" }));
+    expect(onStart).toHaveBeenCalledTimes(1);
+  });
+});
+
+function renderSetup(overrides: Partial<React.ComponentProps<typeof GuideSetup>> = {}) {
+  const props = { guideEnabled: true, voiceEnabled: false, onGuideEnabledChange: vi.fn(), onVoiceEnabledChange: vi.fn(), onBack: vi.fn(), onNext: vi.fn(), ...overrides };
+  render(<GuideSetup {...props} />);
   return props;
 }
 
-describe("Startscherm", () => {
-  it("heeft zonder stem als standaardkeuze", () => {
-    renderWelcome();
-    expect(screen.getByRole("button", { name: "Zonder stem" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Met stem" })).toHaveAttribute("aria-pressed", "false");
+describe("iXo-instellingen", () => {
+  it("laat kiezen om zonder iXo verder te gaan", () => {
+    const props = renderSetup();
+    fireEvent.click(screen.getByRole("button", { name: "Zonder iXo verder" }));
+    expect(props.onGuideEnabledChange).toHaveBeenCalledWith(false);
   });
 
-  it("laat de gebruiker expliciet voor iXo's stem kiezen", () => {
-    const props = renderWelcome();
-    fireEvent.click(screen.getByRole("button", { name: "Met stem" }));
+  it("laat de stem aanzetten, standaard uit", () => {
+    const props = renderSetup();
+    expect(screen.getByRole("button", { name: "Stem uit" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Stem aan" }));
     expect(props.onVoiceEnabledChange).toHaveBeenCalledWith(true);
   });
 
-  it("opent de directe 360-tour zonder de persoonlijke vragen te starten", () => {
-    const props = renderWelcome();
-    fireEvent.click(screen.getByRole("button", { name: "Direct naar de 360°-tour →" }));
-    expect(props.onTour).toHaveBeenCalledTimes(1);
-    expect(props.onStart).not.toHaveBeenCalled();
-  });
-
-  it("start de persoonlijke route via de aanbevolen hoofdkeuze", () => {
-    const props = renderWelcome();
-    fireEvent.click(screen.getByRole("button", { name: "Maak mijn persoonlijke route →" }));
-    expect(props.onStart).toHaveBeenCalledTimes(1);
-    expect(props.onTour).not.toHaveBeenCalled();
+  it("schakelt de stemkeuze uit zonder iXo", () => {
+    renderSetup({ guideEnabled: false });
+    expect(screen.getByRole("button", { name: "Stem aan" })).toBeDisabled();
   });
 });
