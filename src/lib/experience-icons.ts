@@ -21,8 +21,26 @@ export const labIcons: Record<LabId, string> = {
   xr: xrLab.url, robotics: roboticsLab.url, ushape: ushapeLab.url, data: dataLab.url,
 };
 
-export function applicationIcon(title: string): string | undefined {
-  if (title === "Digitale werkinstructies") return instructions.url;
-  if (title === "Robotarm") return robotarm.url;
-  return undefined;
+/** Symbool per genummerd tourpunt, keyed als `lab:punt`. */
+const hotspotIcons: Record<string, string> = {
+  "robotics:cobot": robotica.url,
+  "robotics:vision": ai.url,
+  "xr:vrtrain": vr.url,
+  "xr:ar": ar.url,
+  "xr:showroom": xrLab.url,
+  "ushape:screens": instructions.url,
+  "ushape:ushape-robotarm": robotarm.url,
+  "ushape:ushape-twin": twin.url,
+  "data:twin": twin.url,
+  "data:ai": ai.url,
+};
+
+/**
+ * Het symbool dat bij een genummerd punt hoort. Het startpunt toont labs en
+ * krijgt daarom hun lab-symbool. Punten zonder eigen symbool (het leer- en
+ * ontwerpplein, sensoren & IoT) houden alleen hun nummer.
+ */
+export function hotspotIcon(labId: string, hotspotId: string): string | undefined {
+  if (labId === "hub") return labIcons[hotspotId as LabId];
+  return hotspotIcons[`${labId}:${hotspotId}`];
 }

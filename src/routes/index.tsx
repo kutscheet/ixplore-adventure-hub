@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { applicationIcon, labIcons, technologyIcons } from "@/lib/experience-icons";
+import { hotspotIcon, labIcons, technologyIcons } from "@/lib/experience-icons";
 import {
   type Answers, type LabId, type TechId, emptyAnswers, techs, labs,
   buildRoute, sectorNoun,
@@ -531,6 +531,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish, guideEnabled, voiceEna
   const [active, setActive] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ yaw: number; pitch: number } | null>(null);
   const hot = lab.hotspots.find((h) => h.id === active);
+  const hotIcon = hot ? hotspotIcon(lab.id, hot.id) : undefined;
   const total = labs.reduce((n, l) => n + l.hotspots.length, 0);
   const noun = sectorNoun(state.answers.sector);
   const stop = stops[pos];
@@ -655,12 +656,15 @@ function Tour({ state, setLab, onVisit, onSave, onFinish, guideEnabled, voiceEna
                   <p className="mt-1 text-xs opacity-80">Sleep om rond te kijken · klik op de genummerde punten</p>
                 </div>
                 <div className="pointer-events-auto mt-3 flex flex-wrap gap-2">
-                  {lab.hotspots.map((h, i) => (
-                    <button key={h.id} onClick={() => open(h.id)}
-                      className={`rounded-full px-2.5 py-1 text-xs font-bold shadow-soft ${active === h.id ? "bg-secondary" : state.visited.includes(`${lab.id}:${h.id}`) ? "bg-accent" : "bg-card"}`}>
-                      {applicationIcon(h.title) && <img src={applicationIcon(h.title)} alt="" aria-hidden className="mr-1 inline-block h-4 w-4 align-middle object-contain" />}{i + 1}. {h.title}
-                    </button>
-                  ))}
+                  {lab.hotspots.map((h, i) => {
+                    const icon = hotspotIcon(lab.id, h.id);
+                    return (
+                      <button key={h.id} onClick={() => open(h.id)}
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold shadow-soft ${active === h.id ? "bg-secondary" : state.visited.includes(`${lab.id}:${h.id}`) ? "bg-accent" : "bg-card"}`}>
+                        {icon && <img src={icon} alt="" aria-hidden className="mr-1 inline-block h-4 w-4 align-middle object-contain" />}{i + 1}. {h.title}
+                      </button>
+                    );
+                  })}
                 </div>
               </>
             )}
@@ -723,7 +727,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish, guideEnabled, voiceEna
               </span>
               {!guided && <button onClick={() => setActive(null)} aria-label="Sluiten" className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted">✕</button>}
             </div>
-            <h3 className="mt-2 text-lg font-bold leading-tight">{applicationIcon(hot.title) && <img src={applicationIcon(hot.title)} alt="" aria-hidden className="mr-2 inline-block h-7 w-7 align-middle object-contain" />}{hot.title}</h3>
+            <h3 className="mt-2 text-lg font-bold leading-tight">{hotIcon && <img src={hotIcon} alt="" aria-hidden className="mr-2 inline-block h-7 w-7 align-middle object-contain" />}{hot.title}</h3>
             <p className="mt-1 text-muted-foreground">{hot.what}</p>
             <div className="mt-3 rounded-lg border-l-4 border-ix-cyan bg-muted p-3">
               <p className="text-[11px] font-bold uppercase">Wat kan {state.answers.company || "jouw bedrijf"} hiermee?</p>
@@ -808,7 +812,7 @@ function Collaborate({ state, onBack, onRestart }: { state: State; onBack: () =>
           <ul className="mt-4 space-y-3">
             {savedItems.map(({ lab, h }) => (
               <li key={lab.id + h.id} className="rounded-xl border-2 border-primary bg-card p-5">
-                <div className="flex items-center gap-2"><span className={`rounded-full px-3 py-0.5 text-xs font-bold ${BG[lab.color]}`}><img src={labIcons[lab.id]} alt="" aria-hidden className="mr-1 inline-block h-4 w-4 align-middle object-contain" />{lab.name}</span><span className="font-display text-lg">{applicationIcon(h.title) && <img src={applicationIcon(h.title)} alt="" aria-hidden className="mr-2 inline-block h-6 w-6 align-middle object-contain" />}{h.title}</span></div>
+                <div className="flex items-center gap-2"><span className={`rounded-full px-3 py-0.5 text-xs font-bold ${BG[lab.color]}`}><img src={labIcons[lab.id]} alt="" aria-hidden className="mr-1 inline-block h-4 w-4 align-middle object-contain" />{lab.name}</span><span className="font-display text-lg">{hotspotIcon(lab.id, h.id) && <img src={hotspotIcon(lab.id, h.id)} alt="" aria-hidden className="mr-2 inline-block h-6 w-6 align-middle object-contain" />}{h.title}</span></div>
                 <p className="mt-2">{h.apply(a, noun)}</p>
               </li>
             ))}

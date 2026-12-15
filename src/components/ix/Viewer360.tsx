@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Lab } from "@/lib/experience";
+import { hotspotIcon } from "@/lib/experience-icons";
 import { PANORAMA_FILL, panoramaDimensions, panoramaPadding } from "@/lib/panorama";
 
 interface Props {
@@ -154,13 +155,16 @@ export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
         const seen = visited.includes(`${lab.id}:${h.id}`);
         const fill = on ? "#F4E82B" : seen ? "#40B9E8" : lab.hex === "#F4E82B" ? "#60318F" : lab.hex;
         const txt = on || fill === "#40B9E8" ? "#2b1340" : "#FFFFFF";
+        const icon = hotspotIcon(lab.id, h.id);
         return `<a-entity data-hid="${h.id}" position="${place(h.yaw, h.pitch)}" rotation="${-h.pitch} ${-h.yaw} 0">
           <a-ring class="ix-hot" data-hid="${h.id}" radius-inner="0.34" radius-outer="0.42" color="#FFFFFF" material="shader: flat; opacity: 0.9"
             animation="property: scale; from: 1 1 1; to: 1.25 1.25 1.25; dir: alternate; loop: true; dur: 900; easing: easeInOutSine"></a-ring>
           <a-circle class="ix-hot" data-hid="${h.id}" radius="0.3" color="${fill}" material="shader: flat"
             animation__hover="property: scale; to: 1.15 1.15 1.15; startEvents: mouseenter; dur: 150"
             animation__leave="property: scale; to: 1 1 1; startEvents: mouseleave; dur: 150"></a-circle>
-          <a-text value="${i + 1}" align="center" color="${txt}" width="5" position="0 0 0.01"></a-text>
+          ${icon
+            ? `<a-plane class="ix-hot" data-hid="${h.id}" width="0.46" height="0.46" position="0 0 0.01" material="src: ${icon}; transparent: true; shader: flat"></a-plane>`
+            : `<a-text value="${i + 1}" align="center" color="${txt}" width="5" position="0 0 0.01"></a-text>`}
           <a-text value="${h.title}" align="center" color="#FFFFFF" width="3.2" position="0 -0.62 0"
             geometry="primitive: plane; width: 2.3; height: 0.32" material="color: #2b1340; opacity: 0.75; shader: flat"></a-text>
         </a-entity>`;

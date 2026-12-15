@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { buildRoute, emptyAnswers, labs } from "./experience";
+import { hotspotIcon } from "./experience-icons";
+import instructions from "../assets/technology-instructions.png.asset.json";
+import robotarm from "../assets/technology-robotarm.png.asset.json";
+import twin from "../assets/technology-twin.png.asset.json";
+import xrLab from "../assets/technology-xr-lab.png.asset.json";
 
 describe("buildRoute", () => {
   it("puts the robotics lab first for staff shortage + robotics", () => {
@@ -23,5 +28,24 @@ describe("buildRoute", () => {
     expect(spots?.[0]).toMatchObject({ id: "screens", yaw: -55, pitch: -8 });
     expect(spots?.[1]).toMatchObject({ id: "ushape-robotarm", yaw: 0, pitch: 2 });
     expect(spots?.[2]).toMatchObject({ id: "ushape-twin", yaw: 55, pitch: -6 });
+  });
+});
+
+describe("hotspotIcon", () => {
+  it("gives the U-Shape points their own symbols", () => {
+    expect(hotspotIcon("ushape", "screens")).toBe(instructions.url);
+    expect(hotspotIcon("ushape", "ushape-robotarm")).toBe(robotarm.url);
+    expect(hotspotIcon("ushape", "ushape-twin")).toBe(twin.url);
+  });
+
+  it("gives every tour point a symbol except the two without one", () => {
+    const without = labs
+      .flatMap((lab) => lab.hotspots.filter((h) => !hotspotIcon(lab.id, h.id)).map((h) => `${lab.id}:${h.id}`))
+      .sort();
+    expect(without).toEqual(["data:iot", "robotics:learn"]);
+  });
+
+  it("shows the lab symbols at the start point", () => {
+    expect(hotspotIcon("hub", "xr")).toBe(xrLab.url);
   });
 });

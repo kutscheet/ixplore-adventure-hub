@@ -40,3 +40,6 @@
 - [x] iXo en zijn tekstwolk zelf een vrije plek laten kiezen en wegzwemmen als hij in de weg zit.
 - [x] Witte balk onder de 360°-tour weghalen zodat de tour het hele scherm vult.
 - [x] Alle pagina's op meerdere desktopresoluties controleren.
+
+- [x] Symbolen uit het aangeleverde icoonblad aan de tourpunten koppelen in src/lib/experience-icons.ts.
+- [x] Symbool in de cirkel zetten en het nummer weg halen, dan alle labs en het startpunt controleren.
