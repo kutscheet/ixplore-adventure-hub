@@ -3,10 +3,10 @@ import { buildRoute, type Answers } from "@/lib/experience";
 export const IXO_INTRODUCTION = "Welkom bij iXplore! Kies hieronder je ontdekking en of je mijn stem wilt horen.";
 
 export const IXO_QUESTIONS = {
-  company: "Om te beginnen: hoe heet jouw bedrijf?",
-  products: "Wat maakt of produceert jouw bedrijf? En welke werkzaamheden spelen daarbij een belangrijke rol?",
-  challenge: "Waar lopen jullie momenteel tegenaan binnen het bedrijf?",
-  technology: "Zijn er bepaalde technologieën waar je nieuwsgierig naar bent of die je graag beter zou willen leren kennen?",
+  company: "Wat is de naam van jouw bedrijf?",
+  products: "Wat maakt of produceert jullie bedrijf? En welke werkzaamheden zijn daarbij het belangrijkst?",
+  challenge: "Waar liggen op dit moment de grootste uitdagingen binnen jullie bedrijf? Denk bijvoorbeeld aan personeelstekort, productiesnelheid, kwaliteit of efficiëntie.",
+  technology: "Met welke technologieën zou je graag kennismaken? Of zijn er technieken waarvan je benieuwd bent wat ze voor jullie bedrijf kunnen betekenen?",
 } as const;
 
 export const IXO_ROUTE = "Op basis van jouw antwoorden heb ik een persoonlijke ontdekkingstocht samengesteld! Ik heb een aantal technologieën geselecteerd die aansluiten bij jullie werkzaamheden en uitdagingen. Hieronder zie je alvast een overzicht van wat je kunt verwachten. Klaar om te ontdekken wat er mogelijk is?";

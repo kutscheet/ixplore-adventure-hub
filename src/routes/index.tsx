@@ -37,8 +37,8 @@ export const Route = createFileRoute("/")({
 const STEPS = ["welkom", "gids", "activiteit", "producten", "uitdaging", "technologie", "route", "tour", "samenwerking"] as const;
 type Step = (typeof STEPS)[number];
 const LABELS: Record<Step, string> = {
-  welkom: "Welkom", gids: "iXo", activiteit: "Bedrijfsnaam", producten: "Producten", uitdaging: "Uitdaging",
-  technologie: "Technologie", route: "Jouw route", tour: "360° tour", samenwerking: "Samenwerken",
+  welkom: "Welkom", gids: "iXo", activiteit: "Bedrijf", producten: "Werkzaamheden", uitdaging: "Uitdagingen",
+  technologie: "Technologieën", route: "Jouw route", tour: "360° tour", samenwerking: "Samenwerken",
 };
 
 interface State {
