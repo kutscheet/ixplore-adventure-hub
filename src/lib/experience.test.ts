@@ -38,11 +38,16 @@ describe("hotspotIcon", () => {
     expect(hotspotIcon("ushape", "ushape-twin")).toBe(twin.url);
   });
 
-  it("gives every tour point a symbol except the two without one", () => {
+  it("gives every tour point a symbol", () => {
     const without = labs
       .flatMap((lab) => lab.hotspots.filter((h) => !hotspotIcon(lab.id, h.id)).map((h) => `${lab.id}:${h.id}`))
       .sort();
-    expect(without).toEqual(["data:iot", "robotics:learn"]);
+    expect(without).toEqual([]);
+  });
+
+  it("gives learning and sensors their own distinct symbols", () => {
+    expect(hotspotIcon("robotics", "learn")).toBe("/icons/tour-learn.svg");
+    expect(hotspotIcon("data", "iot")).toBe("/icons/tour-iot.svg");
   });
 
   it("shows the lab symbols at the start point", () => {
