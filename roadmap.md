@@ -35,3 +35,8 @@
 - [x] iXo rustig laten zweven en subtiel naar de cursor laten kantelen met behoud van uiterlijk en vaste plek.
 - [x] Zweven, kanteling, laadscherm, telefoon en verminderde beweging controleren.
 - [x] iXo verdrietig laten kijken na "Zonder iXo verder" en dit op computer en telefoon controleren.
+
+- [x] Hele experience laten meeschalen op alle desktop- en laptopformaten, zonder overlap of onderdelen buiten beeld.
+- [x] iXo en zijn tekstwolk zelf een vrije plek laten kiezen en wegzwemmen als hij in de weg zit.
+- [x] Witte balk onder de 360°-tour weghalen zodat de tour het hele scherm vult.
+- [x] Alle pagina's op meerdere desktopresoluties controleren.

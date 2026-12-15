@@ -121,3 +121,14 @@ describe("iXo-gids", () => {
     expect(container.querySelector<HTMLDivElement>(".ixo-guide")!.style.getPropertyValue("--ixo-drift-y")).toBe("");
   });
 });
+
+describe("iXo's tekstwolk", () => {
+  it("kan worden gesloten zodat de pagina eronder leesbaar is", () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    render(<IxoGuide message="Korte uitleg." voiceEnabled={false} onVoiceEnabledChange={vi.fn()} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Korte uitleg.");
+    fireEvent.click(screen.getByRole("button", { name: "Sluit de uitleg van iXo" }));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+});

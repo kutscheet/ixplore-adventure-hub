@@ -191,33 +191,29 @@
 .planet-orbit { animation-name: planet-orbit-spin; }
 .planet-counter-orbit { animation-name: planet-counter-spin; }
 
-/* iXo blijft binnen beeld en zwemt alleen verder als hij niet communiceert. */
-@property --ixo-position {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
+/* Grote monitoren: de hele experience schaalt rustig mee in plaats van klein in het midden te blijven. */
+@media (min-width: 1920px) and (min-height: 1000px) {
+  html { font-size: clamp(16px, min(0.78vw, 1.4vh), 20px); }
 }
-@property --ixo-side {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
+
+/* iXo: thuis rechtsonder; op desktop kiest src/lib/ixo-placement.ts een vrije plek en zwemt hij daarheen. */
 .ixo-guide {
-  --ixo-width: 5.5rem;
-  --ixo-height: 12rem;
-  --ixo-edge: max(1.5rem, env(safe-area-inset-bottom));
+  --ixo-width: clamp(5rem, min(8.5vw, 15dvh), 7.5rem);
   position: fixed;
   z-index: 50;
   width: var(--ixo-width);
-  left: calc(1rem + (100vw - var(--ixo-width) - 2rem) * var(--ixo-side));
+  right: 1.5rem;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
   pointer-events: none;
-  top: max(5rem, calc(5rem + (100dvh - var(--ixo-height) - var(--ixo-edge) - 5rem) * var(--ixo-position)));
-  transition: none;
 }
-.ixo-left-top, .ixo-left-bottom { --ixo-side: 0; }
-.ixo-right-top, .ixo-right-bottom { --ixo-side: 1; }
-.ixo-left-top, .ixo-right-top { --ixo-position: 0; }
-.ixo-left-bottom, .ixo-right-bottom { --ixo-position: 1; }
+.ixo-guide[data-placed="true"] {
+  left: 0;
+  top: 0;
+  right: auto;
+  bottom: auto;
+  transform: translate3d(var(--ixo-x, 0px), var(--ixo-y, 0px), 0);
+}
+.ixo-guide[data-swim="true"] { transition: transform 1.1s cubic-bezier(.45, .05, .25, 1); }
 .ixo-drift { transform: translate3d(var(--ixo-drift-x, 0px), var(--ixo-drift-y, 0px), 0); }
 .ixo-swimmer { position: relative; animation: ixo-bob 5.5s ease-in-out infinite; }
 .ixo-character {
@@ -232,10 +228,14 @@
 .ixo-sad-eyes { opacity: 0; transition: opacity .45s ease; }
 .ixo-sad .ixo-sad-eyes { opacity: 1; }
 .ixo-sad .ixo-swimmer { animation-duration: 8s; }
+.ixo-eyes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* De tekstwolk hangt aan iXo; data-bubble bepaalt aan welke kant er ruimte is. */
 .ixo-bubble {
   position: absolute;
-  width: min(21rem, calc(100vw - 2rem));
-  max-height: min(14rem, 18dvh);
+  right: calc(100% + .75rem);
+  bottom: 0;
+  width: min(21rem, calc(100vw - var(--ixo-width) - 4rem));
+  max-height: min(18rem, 45dvh);
   overflow-y: auto;
   pointer-events: auto;
   border: 2px solid var(--primary);
@@ -246,76 +246,64 @@
   box-shadow: var(--shadow-soft);
   font-size: .875rem;
   line-height: 1.55;
+  animation: rise .35s cubic-bezier(.2,.8,.2,1) both;
 }
-.ixo-bubble-bottom { bottom: 0; }
-.ixo-bubble-top { top: 0; }
-.ixo-bubble-left { left: calc(100% + .75rem); }
-.ixo-bubble-right { right: calc(100% + .75rem); }
+.ixo-guide[data-bubble="left-top"] .ixo-bubble { bottom: auto; top: 0; }
+.ixo-guide[data-bubble="right-bottom"] .ixo-bubble { right: auto; left: calc(100% + .75rem); }
+.ixo-guide[data-bubble="right-top"] .ixo-bubble { right: auto; left: calc(100% + .75rem); bottom: auto; top: 0; }
+.ixo-guide[data-bubble="above-end"] .ixo-bubble { right: 0; bottom: calc(100% + .75rem); }
+.ixo-guide[data-bubble="above-start"] .ixo-bubble { right: auto; left: 0; bottom: calc(100% + .75rem); }
+.ixo-guide[data-bubble="below-end"] .ixo-bubble { right: 0; bottom: auto; top: calc(100% + .75rem); }
+.ixo-guide[data-bubble="below-start"] .ixo-bubble { right: auto; left: 0; bottom: auto; top: calc(100% + .75rem); }
 @keyframes ixo-bob {
   0%, 100% { transform: translateY(0) rotate(-0.5deg); }
   50% { transform: translateY(-4px) rotate(0.5deg); }
 }
+@media (prefers-reduced-motion: reduce) {
+  .ixo-guide[data-swim="true"] { transition: none; }
+  .ixo-drift { transform: none; }
+  .ixo-swimmer { animation: none; }
+  .ixo-character { transform: none; }
+  .ixo-bubble { animation: none; }
+  .ixo-slump, .ixo-pupil-shift, .ixo-sad-eyes { transition: none; }
+}
+
+/* Desktop: pagina's houden rechts een baan vrij voor iXo, zodat hij ook tijdens scrollen nergens overheen staat. */
+@media (min-width: 768px) {
+  body:has(.ixo-guide:not(.ixo-featured)) .ixo-lane {
+    --ixo-lane: calc(clamp(5rem, min(8.5vw, 15dvh), 7.5rem) + 3rem);
+    padding-inline-end: max(1.5rem, calc(var(--ixo-lane) - max(0px, (100vw - var(--ixo-lane-max, 80rem)) / 2)));
+  }
+}
+/* Telefoon: een vaste strook onderaan houdt iXo en zijn uitleg vrij van de bediening. */
+@media (max-width: 767px) {
+  .ixo-guide:not(.ixo-featured) .ixo-bubble { max-height: 7rem; }
+  body:has(.ixo-guide:not(.ixo-featured)) main { padding-bottom: 13rem; }
+  body:has(.ixo-guide:not(.ixo-featured)) main:has(.ixo-guide) { flex: none; height: calc(100dvh - 66px - 13rem); padding-bottom: 0; }
+}
 @media (max-width: 639px) {
-  .ixo-guide { --ixo-width: 4.5rem; }
+  .ixo-guide:not(.ixo-featured) { --ixo-width: 4.5rem; }
   .ixo-bubble {
-    bottom: 0;
+    right: calc(100% + .5rem);
     width: min(18rem, calc(100vw - 7rem));
     max-height: 6.5rem;
     padding: .75rem;
     font-size: .75rem;
   }
-  .ixo-bubble-left { left: calc(100% + .5rem); }
-  .ixo-bubble-right { right: calc(100% + .5rem); }
-}
-@media (min-width: 640px) {
-  .ixo-guide { --ixo-width: 7.5rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ixo-guide { transition: none; }
-  .ixo-drift { transform: none; }
-  .ixo-swimmer { animation: none; }
-  .ixo-character { transform: none; }
-  .ixo-slump, .ixo-pupil-shift, .ixo-sad-eyes { transition: none; }
-}
-
-/* A dedicated bottom strip keeps the guide and its explanation off page controls. */
-.ixo-guide:not(.ixo-featured) {
-  --ixo-width: 7.5rem;
-  left: auto;
-  right: 1.5rem;
-  top: auto;
-  bottom: max(1.5rem, env(safe-area-inset-bottom));
-}
-.ixo-guide:not(.ixo-featured) .ixo-bubble {
-  top: auto;
-  bottom: 0;
-  left: auto;
-  right: calc(100% + .75rem);
-  max-height: 7rem;
-}
-body:has(.ixo-guide:not(.ixo-featured)) main {
-  padding-bottom: 13rem;
-}
-body:has(.ixo-guide:not(.ixo-featured)) main:has(.ixo-guide) {
-  height: calc(100dvh - 62px - 13rem);
-  padding-bottom: 0;
-}
-.ixo-eyes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-@media (max-width: 639px) {
-  .ixo-guide:not(.ixo-featured) { --ixo-width: 4.5rem; }
   body:has(.ixo-guide:not(.ixo-featured)) main { padding-bottom: 9rem; }
-  body:has(.ixo-guide:not(.ixo-featured)) main:has(.ixo-guide) { height: calc(100dvh - 62px - 9rem); padding-bottom: 0; }
+  body:has(.ixo-guide:not(.ixo-featured)) main:has(.ixo-guide) { flex: none; height: calc(100dvh - 66px - 9rem); padding-bottom: 0; }
 }
 
-/* Op het startscherm is iXo onderdeel van de rechterkolom, niet een hoek-overlay. */
+/* Op de keuzepagina is iXo onderdeel van de rechterkolom, niet een overlay. */
 .ixo-guide.ixo-featured {
   position: relative;
   top: auto;
   left: auto;
+  right: auto;
+  bottom: auto;
   z-index: auto;
-  width: clamp(12rem, 22vw, 18rem);
-  min-height: 12rem;
-  transition: none;
+  width: clamp(10rem, min(22vw, 34dvh), 18rem);
+  min-height: 10rem;
 }
 @media (max-width: 767px) {
   .ixo-guide.ixo-featured {

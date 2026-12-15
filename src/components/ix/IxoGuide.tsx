@@ -1,8 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import ixoStill from "@/assets/ixo-still.png.asset.json";
+import { chooseIxoPlacement, type Obstacle } from "@/lib/ixo-placement";
 
-export type IxoCorner = "left-top" | "right-top" | "left-bottom" | "right-bottom";
+const CONTROLS = "button, a[href], input, textarea, select, aside, form, .ix-tilt-card, [role='button'], [data-ixo-avoid]";
+const TEXT = "h1, h2, h3, p, li, label, legend";
+
+/** Alles wat leesbaar of klikbaar moet blijven en nu in beeld staat; tekst per regel, zodat witruimte vrij blijft. */
+function collectObstacles(self: HTMLElement): Obstacle[] {
+  const found: Obstacle[] = [];
+  const add = (rect: DOMRect, weight: number) => {
+    if (rect.width < 1 || rect.height < 1) return;
+    if (rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth) return;
+    found.push({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, weight });
+  };
+  const shown = (item: HTMLElement) => !self.contains(item) && !item.closest("[aria-hidden='true']")
+    && (typeof item.checkVisibility !== "function" || item.checkVisibility({ checkVisibilityCSS: true }));
+  document.querySelectorAll<HTMLElement>(CONTROLS).forEach((item) => { if (shown(item)) add(item.getBoundingClientRect(), 20); });
+  const range = typeof document.createRange === "function" ? document.createRange() : null;
+  document.querySelectorAll<HTMLElement>(TEXT).forEach((item) => {
+    if (!shown(item)) return;
+    if (!range || typeof range.getClientRects !== "function") { add(item.getBoundingClientRect(), 2); return; }
+    range.selectNodeContents(item);
+    for (const rect of Array.from(range.getClientRects())) add(rect, 2);
+  });
+  return found;
+}
 
 /** iXo's uitdrukking; "sad" laat zijn ogen hangen, een traan vallen en hem inzakken. */
 export type IxoMood = "neutral" | "sad";
@@ -14,52 +37,26 @@ function dutchVoice() {
 }
 
 /** Persoonlijke gids met opt-in Nederlandse spraak, leesbare ballon en rustige zwembeweging. */
-export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoiceEnabledChange, showBubble = true, featured = false, mood = "neutral" }: {
+export function IxoGuide({ message, voiceEnabled, onVoiceEnabledChange, showBubble = true, featured = false, mood = "neutral", wide = false }: {
   message: string;
-  home?: IxoCorner;
   voiceEnabled: boolean;
   onVoiceEnabledChange: (enabled: boolean) => void;
   showBubble?: boolean;
   featured?: boolean;
   mood?: IxoMood;
+  /** Pagina vult de hele breedte (360°-tour): iXo mag dan tot aan de schermrand. */
+  wide?: boolean;
 }) {
   const [visible, setVisible] = useState(true);
   const [speaking, setSpeaking] = useState(false);
   const [replay, setReplay] = useState(0);
-  const corner = home;
   const [reducedMotion, setReducedMotion] = useState(false);
   const activeUtterance = useRef<SpeechSynthesisUtterance | null>(null);
   const guide = useRef<HTMLDivElement>(null);
   const pupils = useRef<SVGGElement>(null);
-  // iXo never drifts over page content: keep a cached list of the text and controls around him.
-  const obstacles = useRef<DOMRect[]>([]);
-  useEffect(() => {
-    const collect = () => {
-      const nodes = document.querySelectorAll<HTMLElement>(
-        "main button, main a, main h1, main h2, main h3, main p, main legend, main label",
-      );
-      const rects: DOMRect[] = [];
-      nodes.forEach((item) => {
-        if (item.closest(".ixo-guide")) return;
-        const rect = item.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) rects.push(rect);
-      });
-      obstacles.current = rects;
-    };
-    collect();
-    let last = 0;
-    const onScroll = () => {
-      if (performance.now() - last < 120) return;
-      last = performance.now();
-      collect();
-    };
-    window.addEventListener("resize", collect);
-    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
-    return () => {
-      window.removeEventListener("resize", collect);
-      window.removeEventListener("scroll", onScroll, { capture: true });
-    };
-  }, [message]);
+  // Shared with the cursor drift so iXo never floats over text or controls.
+  const obstacles = useRef<Obstacle[]>([]);
+  const settleDrift = useRef<(() => void) | null>(null);
 
   // Pupil motion, gentle tilt and a small body drift share easing; the guide's layout position stays fixed.
   useEffect(() => {
@@ -77,11 +74,16 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
     const drift = { x: 0, y: 0 };
     const driftTarget = { x: 0, y: 0 };
     const coversContent = (left: number, top: number, width: number, height: number, x: number, y: number) =>
-      obstacles.current.some((rect) => {
+      [...obstacles.current, ...ownBubble()].some((rect) => {
         const l = left + x;
         const t = top + y;
-        return !(l + width <= rect.left || l >= rect.right || t + height <= rect.top || t >= rect.bottom);
+        return !(l + width <= rect.left - 10 || l >= rect.right + 10 || t + height <= rect.top - 10 || t >= rect.bottom + 10);
       });
+    // His own speech bubble stays readable too.
+    const ownBubble = () => {
+      const rect = node.querySelector(".ixo-bubble")?.getBoundingClientRect();
+      return rect ? [{ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }] : [];
+    };
     const animate = (time: number) => {
       const ease = 1 - Math.exp(-Math.min(64, time - previous || 16) / 180);
       previous = time;
@@ -107,13 +109,15 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
       if (!frame) { previous = 0; frame = window.requestAnimationFrame(animate); }
     };
     const rest = () => { target.x = 0; target.y = 0; driftTarget.x = 0; driftTarget.y = 0; start(); };
+    settleDrift.current = rest;
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse" || !media.matches) return;
       const swimmer = node.querySelector<HTMLElement>(".ixo-swimmer");
       const bounds = (swimmer ?? node).getBoundingClientRect();
-      // The measured box already contains the current drift; subtract it to reach the home corner.
-      const left = bounds.left - drift.x;
-      const top = bounds.top - drift.y;
+      // Home is the chosen spot, not the in-flight position while iXo swims there; otherwise the measured box minus the current drift.
+      const placed = node.dataset["placed"] === "true";
+      const left = placed ? parseFloat(node.style.getPropertyValue("--ixo-x")) || 0 : bounds.left - drift.x;
+      const top = placed ? parseFloat(node.style.getPropertyValue("--ixo-y")) || 0 : bounds.top - drift.y;
       const dx = event.clientX - (left + bounds.width / 2);
       const dy = event.clientY - (top + bounds.width * 83 / 260);
       const distance = Math.max(180, Math.hypot(dx, dy));
@@ -140,6 +144,7 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("blur", rest);
+      settleDrift.current = null;
       window.cancelAnimationFrame(frame);
       window.clearTimeout(idle);
       node.style.removeProperty("--ixo-eye-x");
@@ -152,16 +157,6 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
       pupils.current?.removeAttribute("transform");
     };
   }, [reducedMotion]);
-
-  useEffect(() => {
-    if (featured || !guide.current) return;
-    const node = guide.current;
-    const measure = () => node.style.setProperty("--ixo-height", `${node.offsetHeight}px`);
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    measure();
-    return () => observer.disconnect();
-  }, [featured]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -218,6 +213,80 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
     };
   }, [message, replay, voiceEnabled]);
 
+  // Slimme plek: thuis rechtsonder, en alleen wegzwemmen als hij of zijn tekstwolk daar iets bedekt.
+  const bubbleShown = visible && showBubble;
+  useEffect(() => {
+    const node = guide.current;
+    if (!node) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    let timer = 0;
+    let swim = 0;
+    const place = () => {
+      obstacles.current = collectObstacles(node);
+      if (featured) return;
+      if (!desktop.matches) {
+        delete node.dataset["placed"];
+        delete node.dataset["swim"];
+        delete node.dataset["bubble"];
+        return;
+      }
+      const header = document.querySelector("header")?.getBoundingClientRect();
+      const band = wide ? window.innerWidth : Math.min(window.innerWidth, 1760);
+      const edge = (window.innerWidth - band) / 2;
+      const area = {
+        left: edge + 24,
+        right: window.innerWidth - edge - 24,
+        top: Math.max(0, header?.bottom ?? 0) + 12,
+        bottom: window.innerHeight - 24,
+      };
+      const speech = node.querySelector<HTMLElement>(".ixo-bubble");
+      const spot = chooseIxoPlacement({
+        area,
+        ixo: { width: node.offsetWidth, height: node.offsetHeight },
+        bubble: speech ? { width: speech.offsetWidth, height: speech.offsetHeight } : null,
+        obstacles: obstacles.current,
+      });
+      const x = `${Math.round(spot.x)}px`;
+      const y = `${Math.round(spot.y)}px`;
+      if (node.style.getPropertyValue("--ixo-x") !== x || node.style.getPropertyValue("--ixo-y") !== y) {
+        node.style.setProperty("--ixo-x", x);
+        node.style.setProperty("--ixo-y", y);
+        // Een nieuwe plek begint zonder cursorverschuiving van de oude plek.
+        settleDrift.current?.();
+      }
+      if (speech) node.dataset["bubble"] = spot.bubble;
+      node.dataset["placed"] = "true";
+      if (!node.dataset["swim"] && !swim) {
+        // De eerste plek verschijnt direct; daarna zwemt iXo naar een nieuwe plek.
+        swim = window.requestAnimationFrame(() => { swim = window.requestAnimationFrame(() => { swim = 0; node.dataset["swim"] = "true"; }); });
+      }
+    };
+    const soon = (delay: number) => { window.clearTimeout(timer); timer = window.setTimeout(place, delay); };
+    const onResize = () => soon(80);
+    // Scrollen schuift de inhoud onder iXo door: eerst terug naar zijn eigen plek, dan opnieuw kijken.
+    const onScroll = () => { settleDrift.current?.(); soon(160); };
+    place();
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    // Pop-ups, kaarten en nieuwe schermen veranderen wat er in beeld staat.
+    const changes = new MutationObserver((records) => {
+      if (records.some((record) => !node.contains(record.target))) soon(120);
+    });
+    changes.observe(document.body, { childList: true, subtree: true });
+    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => soon(80));
+    sizes?.observe(node);
+    const main = document.querySelector("main");
+    if (main) sizes?.observe(main);
+    return () => {
+      window.clearTimeout(timer);
+      window.cancelAnimationFrame(swim);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      changes.disconnect();
+      sizes?.disconnect();
+    };
+  }, [featured, wide, message, bubbleShown]);
+
   const repeat = () => setReplay((value) => value + 1);
 
   const toggleSound = () => {
@@ -229,15 +298,13 @@ export function IxoGuide({ message, home = "right-bottom", voiceEnabled, onVoice
     }
   };
 
-  const vertical = corner.endsWith("top") ? "top" : "bottom";
-  const horizontal = corner.startsWith("left") ? "left" : "right";
-
   return (
-    <div ref={guide} className={`ixo-guide ${featured ? "ixo-featured" : `ixo-${corner}`} ${mood === "sad" ? "ixo-sad" : ""} ${reducedMotion ? "ixo-reduced-motion" : ""}`} data-corner={corner}>
+    <div ref={guide} className={`ixo-guide ${featured ? "ixo-featured" : ""} ${mood === "sad" ? "ixo-sad" : ""} ${reducedMotion ? "ixo-reduced-motion" : ""}`}>
       {visible && showBubble && (
-        <div className={`ixo-bubble ixo-bubble-${vertical} ixo-bubble-${horizontal}`} role="status" aria-live="polite" aria-atomic="true">
+        <div className="ixo-bubble" role="status" aria-live="polite" aria-atomic="true">
           <span className="mb-1 block font-display text-xs font-bold uppercase tracking-widest text-primary">iXo · jouw gids</span>
           {message}
+          <button type="button" onClick={() => setVisible(false)} aria-label="Sluit de uitleg van iXo" className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full text-xs font-bold text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">✕</button>
         </div>
       )}
       <div className="ixo-drift">
