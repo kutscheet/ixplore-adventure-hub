@@ -528,7 +528,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish, guideEnabled, voiceEna
     ...l.hotspots.map((h) => ({ lab: l.id, kind: "spot" as const, hid: h.id })),
     { lab: l.id, kind: "outro" as const },
   ]), [route]);
-  const [guided, setGuided] = useState(true);
+  const guided = true;
   const [hub, setHub] = useState(true);
   const hubLab = useMemo<Lab>(() => ({
     id: "hub" as LabId, name: "iXperium-etalage", tagline: "Jouw startpunt", pano: etalageSky.url, color: "ix-purple", hex: "#60318F",
@@ -616,10 +616,6 @@ function Tour({ state, setLab, onVisit, onSave, onFinish, guideEnabled, voiceEna
           );
         })}
         <div className="ml-auto flex shrink-0 items-center gap-2">
-        <div className="flex shrink-0 rounded-full border-2 border-primary p-0.5 text-sm font-bold">
-          <button onClick={() => setGuided(true)} className={`rounded-full px-3 py-1.5 ${guided ? "bg-primary text-primary-foreground" : ""}`}>Rondleiding</button>
-          <button onClick={() => { setGuided(false); setAuto(false); }} className={`rounded-full px-3 py-1.5 ${!guided ? "bg-primary text-primary-foreground" : ""}`}>Vrij verkennen</button>
-        </div>
         <button onClick={onFinish} className="shrink-0 rounded-full bg-primary px-4 py-1.5 font-display text-primary-foreground 2xl:px-5 2xl:py-2">Afronden →</button>
         </div>
       </div>

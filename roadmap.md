@@ -43,3 +43,4 @@
 
 - [x] Symbolen uit het aangeleverde icoonblad aan de tourpunten koppelen in src/lib/experience-icons.ts.
 - [x] Symbool in de cirkel zetten en het nummer weg halen, dan alle labs en het startpunt controleren.
+- [x] De knoppen "Rondleiding" en "Vrij verkennen" uit de tourbalk halen.
