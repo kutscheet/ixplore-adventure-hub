@@ -18,6 +18,7 @@ import ushapeAudio from "@/assets/ushape-tour.mp3.asset.json";
 import { IxoGuide } from "@/components/ix/IxoGuide";
 import { RouteLoading } from "@/components/ix/RouteLoading";
 import { cardTiltProps } from "@/lib/card-tilt";
+import { useEnterToNext } from "@/lib/enter-next";
 import { IXO_CLOSING, IXO_INTRODUCTION, IXO_QUESTIONS, IXO_ROUTE, IXO_TOUR_START, stepDialogue } from "@/lib/ixo-dialogue";
 
 export const Route = createFileRoute("/")({
@@ -75,6 +76,16 @@ function Experience() {
   const back = () => go(STEPS[Math.max(idx - 1, 0)]!);
   const restart = () => { sessionStorage.removeItem(KEY); setS(initial); };
 
+  // Enter duwt door naar de volgende stap, net als klikken op "Volgende".
+  const canAdvance =
+    !routeLoading &&
+    (s.step === "gids" ||
+      s.step === "technologie" ||
+      (s.step === "activiteit" && !!s.answers.company.trim()) ||
+      (s.step === "producten" && s.answers.products.trim().length > 1) ||
+      (s.step === "uitdaging" && s.answers.challenge.trim().length > 1));
+  useEnterToNext(next, canAdvance);
+
   if (s.step === "welkom") return <Welcome onStart={next} onTour={() => go("tour")} />;
 
   const dialogue = !s.guideEnabled ? null : routeLoading ? "We maken jouw route." : s.step === "tour" || s.step === "gids" ? null : s.step === "samenwerking" ? IXO_CLOSING : stepDialogue(s.step, s.answers);
@@ -90,22 +101,22 @@ function Experience() {
           onVoiceEnabledChange={(voiceEnabled) => set({ voiceEnabled })} onBack={back} onNext={next} />
       )}
       {s.step === "activiteit" && (
-        <QuestionShell n={1} title={IXO_QUESTIONS.company} sub="Zo maken we de rondleiding persoonlijk voor jullie bedrijf." onBack={back} onNext={next} canNext={!!s.answers.company.trim()}>
+        <QuestionShell n={1} title={IXO_QUESTIONS.company} sub="Zo maken we de rondleiding persoonlijk voor jullie bedrijf." onBack={back} onNext={next} canNext={canAdvance}>
           <input aria-label="Bedrijfsnaam" autoFocus className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.company} onChange={(e) => setA({ company: e.target.value })} />
         </QuestionShell>
       )}
       {s.step === "producten" && (
-        <QuestionShell n={2} title={IXO_QUESTIONS.products} sub="Vertel kort over jullie producten en de werkzaamheden die daarbij horen." onBack={back} onNext={next} canNext={s.answers.products.trim().length > 1}>
+        <QuestionShell n={2} title={IXO_QUESTIONS.products} sub="Vertel kort over jullie producten en de werkzaamheden die daarbij horen." onBack={back} onNext={next} canNext={canAdvance}>
           <input aria-label="Producten" className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.products} onChange={(e) => setA({ products: e.target.value })} />
         </QuestionShell>
       )}
       {s.step === "uitdaging" && (
-        <QuestionShell n={3} title={IXO_QUESTIONS.challenge} sub="Jullie antwoord helpt iXo om relevante technologieën en labs te selecteren." onBack={back} onNext={next} canNext={s.answers.challenge.trim().length > 1}>
+        <QuestionShell n={3} title={IXO_QUESTIONS.challenge} sub="Jullie antwoord helpt iXo om relevante technologieën en labs te selecteren." onBack={back} onNext={next} canNext={canAdvance}>
           <input className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" aria-label="Uitdaging of kans" value={s.answers.challenge} onChange={(e) => setA({ challenge: e.target.value })} />
         </QuestionShell>
       )}
       {s.step === "technologie" && (
-        <QuestionShell n={4} title={IXO_QUESTIONS.technology} sub="Beantwoord elke technologie met Ja of Nee. Je kunt ook eerder doorgaan of deze stap overslaan." onBack={back} onNext={next} canNext nextLabel={s.answers.techs.length ? "Maak mijn route" : "Overslaan"}>
+        <QuestionShell n={4} title={IXO_QUESTIONS.technology} sub="Beantwoord elke technologie met Ja of Nee. Je kunt ook eerder doorgaan of deze stap overslaan." onBack={back} onNext={next} canNext={canAdvance} nextLabel={s.answers.techs.length ? "Maak mijn route" : "Overslaan"}>
           <TechnologyPlanets chosen={s.answers.techs} onChange={(selected) => setA({ techs: selected })} onDone={next} />
         </QuestionShell>
       )}
@@ -178,8 +189,8 @@ export function GuideSetup({ guideEnabled, voiceEnabled, onGuideEnabledChange, o
         <fieldset className="mt-[clamp(1rem,3.5vh,2rem)]">
           <legend className="font-display text-lg font-semibold">Gids</legend>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <button type="button" aria-pressed={guideEnabled} onClick={() => onGuideEnabledChange(true)} className={option(guideEnabled)}>iXo gebruiken</button>
-            <button type="button" aria-pressed={!guideEnabled} onClick={() => onGuideEnabledChange(false)} className={option(!guideEnabled)}>Zonder iXo verder</button>
+            <button type="button" aria-pressed={guideEnabled} onMouseDown={(e) => e.preventDefault()} onClick={() => onGuideEnabledChange(true)} className={option(guideEnabled)}>iXo gebruiken</button>
+            <button type="button" aria-pressed={!guideEnabled} onMouseDown={(e) => e.preventDefault()} onClick={() => onGuideEnabledChange(false)} className={option(!guideEnabled)}>Zonder iXo verder</button>
           </div>
         </fieldset>
 
@@ -355,9 +366,9 @@ function ChoiceButtons({ label, onChoose, light }: { label: string; onChoose: (r
   const stop = (e: React.MouseEvent, v: boolean) => { e.stopPropagation(); onChoose(v); };
   return (
     <div className="mt-3 flex w-full justify-center gap-3">
-      <button type="button" onClick={(e) => stop(e, true)} aria-label={`Ja, ${label} is relevant`}
+      <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={(e) => stop(e, true)} aria-label={`Ja, ${label} is relevant`}
         className="min-w-14 rounded-full bg-primary px-3 py-1.5 font-display text-sm font-semibold text-primary-foreground hover:opacity-90 sm:min-w-20 sm:px-4 sm:py-2 sm:text-base">Ja</button>
-      <button type="button" onClick={(e) => stop(e, false)} aria-label={`Nee, ${label} is niet relevant`}
+      <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={(e) => stop(e, false)} aria-label={`Nee, ${label} is niet relevant`}
         className={`min-w-14 rounded-full border-2 px-3 py-1.5 font-display text-sm font-semibold sm:min-w-20 sm:px-4 sm:py-2 sm:text-base ${light ? "border-primary-foreground bg-ix-purple-deep/60 text-primary-foreground hover:bg-ix-purple-deep/80" : "border-primary hover:bg-muted"}`}>Nee</button>
     </div>
   );
