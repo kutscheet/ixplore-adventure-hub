@@ -47,3 +47,5 @@
 
 - [x] Touraudio, iXo en stemkeuze dezelfde huisstijlknoppen geven.
 - [x] Gelijke audiobediening en afspelen/pauzeren controleren.
+
+- [x] Alleen de gele rondkijkbalk boven de routepanorama verwijderen en controleren.

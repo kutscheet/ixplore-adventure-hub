@@ -476,7 +476,6 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
           </div>
         </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ix-purple-deep to-transparent" />
-        <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-ix-yellow px-3 py-1 text-sm font-bold text-ix-purple-deep">360° · sleep of scroll om rond te kijken</span>
       </section>
 
       <section className="ixo-lane mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 py-8">
