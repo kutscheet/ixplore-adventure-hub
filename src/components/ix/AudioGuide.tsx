@@ -25,7 +25,7 @@ export function AudioGuide({ src, title }: { src: string; title: string }) {
   };
 
   const off = status === "uit";
-  const label = { klaar: "Klik om te luisteren", speelt: "Speelt af…", gepauzeerd: "Gepauzeerd", uit: "Audio uitgeschakeld" }[status];
+  const label = { klaar: "Klik om te luisteren", speelt: "", gepauzeerd: "", uit: "Audio uitgeschakeld" }[status];
 
   return (
     <div className={`pointer-events-auto flex w-full max-w-sm items-center gap-4 rounded-2xl border-2 bg-card p-3 pr-4 text-card-foreground shadow-soft ${status === "speelt" ? "border-secondary" : "border-primary"} ${off ? "opacity-70" : ""}`}>
@@ -38,7 +38,7 @@ export function AudioGuide({ src, title }: { src: string; title: string }) {
       </button>
       <div className="min-w-0 flex-1">
         <p className="truncate text-base font-bold leading-tight">{title}</p>
-        <p className="text-sm text-muted-foreground" aria-live="polite">{label}</p>
+        {label && <p className="text-sm text-muted-foreground" aria-live="polite">{label}</p>}
         <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div className="h-full bg-secondary transition-all" style={{ width: `${progress * 100}%` }} />
         </div>
