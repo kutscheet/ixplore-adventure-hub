@@ -17,6 +17,8 @@ class Utterance {
 describe("iXo-gids", () => {
   const speak = vi.fn();
   const cancel = vi.fn();
+  const pause = vi.fn();
+  const resume = vi.fn();
 
   beforeEach(() => {
     vi.stubGlobal("ResizeObserver", class {
@@ -26,7 +28,7 @@ describe("iXo-gids", () => {
     vi.stubGlobal("SpeechSynthesisUtterance", Utterance);
     Object.defineProperty(window, "speechSynthesis", {
       configurable: true,
-      value: { speak, cancel, getVoices: () => [] },
+      value: { speak, cancel, pause, resume, getVoices: () => [] },
     });
   });
 
@@ -69,6 +71,15 @@ describe("iXo-gids", () => {
     expect(speak).not.toHaveBeenCalled();
 
     rerender(<IxoGuide message="Uitleg." voiceEnabled onVoiceEnabledChange={onVoiceEnabledChange} />);
+    expect(speak).toHaveBeenCalledTimes(1);
+  });
+
+  it("pauzeert en hervat dezelfde uitleg met de afspeelknop", () => {
+    render(<IxoGuide message="Uitleg." voiceEnabled onVoiceEnabledChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Pauzeer iXo$/ }));
+    expect(pause).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: /^Speel de uitleg van iXo af$/ }));
+    expect(resume).toHaveBeenCalledTimes(1);
     expect(speak).toHaveBeenCalledTimes(1);
   });
 

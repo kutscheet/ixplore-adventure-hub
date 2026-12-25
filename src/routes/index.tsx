@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { AudioButton } from "@/components/ix/AudioButton";
 import { hotspotIcon, labIcons, technologyIcons } from "@/lib/experience-icons";
 import {
   type Answers, type LabId, type TechId, emptyAnswers, techs, labs,
@@ -197,12 +197,10 @@ export function GuideSetup({ guideEnabled, voiceEnabled, onGuideEnabledChange, o
         <fieldset className="mt-6" disabled={!guideEnabled}>
           <legend className="font-display text-lg font-semibold">Stem van iXo</legend>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <button type="button" aria-pressed={guideEnabled && voiceEnabled} onClick={() => onVoiceEnabledChange(true)} className={option(guideEnabled && voiceEnabled)}>
-              <Volume2 className="h-5 w-5" aria-hidden /> Stem aan
-            </button>
-            <button type="button" aria-pressed={guideEnabled && !voiceEnabled} onClick={() => onVoiceEnabledChange(false)} className={option(guideEnabled && !voiceEnabled)}>
-              <VolumeX className="h-5 w-5" aria-hidden /> Stem uit
-            </button>
+            <AudioButton icon="sound" aria-pressed={guideEnabled && voiceEnabled} onClick={() => onVoiceEnabledChange(true)}
+              className={guideEnabled && voiceEnabled ? "ring-4 ring-secondary" : ""}>Stem aan</AudioButton>
+            <AudioButton icon="muted" aria-pressed={guideEnabled && !voiceEnabled} onClick={() => onVoiceEnabledChange(false)}
+              className={guideEnabled && !voiceEnabled ? "ring-4 ring-secondary" : ""}>Stem uit</AudioButton>
           </div>
           {!guideEnabled && <p className="mt-2 text-sm text-muted-foreground">De stem is alleen beschikbaar met iXo als gids.</p>}
         </fieldset>

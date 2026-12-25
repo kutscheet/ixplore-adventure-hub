@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { AudioButton } from "./AudioButton";
 
 type Status = "klaar" | "speelt" | "gepauzeerd" | "uit";
 
@@ -32,10 +32,8 @@ export function AudioGuide({ src, title }: { src: string; title: string }) {
       <audio ref={ref} src={src} preload="metadata"
         onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
         onEnded={() => { setStatus("klaar"); setProgress(0); }} />
-      <button onClick={toggle} disabled={off} aria-label={status === "speelt" ? `Pauzeer ${title}` : `Speel ${title} af`}
-        className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition hover:scale-105 disabled:bg-muted disabled:text-muted-foreground">
-        {status === "speelt" ? <Pause className="h-7 w-7" /> : <Play className="ml-1 h-7 w-7" />}
-      </button>
+      <AudioButton onClick={toggle} disabled={off} icon={status === "speelt" ? "pause" : "play"}
+        aria-label={status === "speelt" ? `Pauzeer ${title}` : `Speel ${title} af`} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-base font-bold leading-tight">{title}</p>
         {label && <p className="text-sm text-muted-foreground" aria-live="polite">{label}</p>}
@@ -43,10 +41,8 @@ export function AudioGuide({ src, title }: { src: string; title: string }) {
           <div className="h-full bg-secondary transition-all" style={{ width: `${progress * 100}%` }} />
         </div>
       </div>
-      <button onClick={power} aria-label={off ? `Zet audio ${title} aan` : `Zet audio ${title} uit`} aria-pressed={!off}
-        className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-primary text-primary transition hover:bg-muted">
-        {off ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-      </button>
+      <AudioButton onClick={power} icon={off ? "muted" : "sound"}
+        aria-label={off ? `Zet audio ${title} aan` : `Zet audio ${title} uit`} aria-pressed={!off} />
     </div>
   );
 }

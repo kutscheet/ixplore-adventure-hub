@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { AudioButton } from "./AudioButton";
 import ixoStill from "@/assets/ixo-still.png.asset.json";
 import { chooseIxoPlacement, type Obstacle } from "@/lib/ixo-placement";
 
@@ -49,6 +49,7 @@ export function IxoGuide({ message, voiceEnabled, onVoiceEnabledChange, showBubb
 }) {
   const [visible, setVisible] = useState(true);
   const [speaking, setSpeaking] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [replay, setReplay] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const activeUtterance = useRef<SpeechSynthesisUtterance | null>(null);
@@ -168,11 +169,17 @@ export function IxoGuide({ message, voiceEnabled, onVoiceEnabledChange, showBubb
 
   useEffect(() => {
     setVisible(true);
+    setPaused(false);
+    setSpeaking(false);
 
     let finished = false;
     let fallback = 0;
     const finish = () => {
       if (finished) return;
+      if (window.speechSynthesis?.paused) {
+        fallback = window.setTimeout(finish, 1000);
+        return;
+      }
       finished = true;
       setSpeaking(false);
       setVisible(false);
@@ -289,6 +296,13 @@ export function IxoGuide({ message, voiceEnabled, onVoiceEnabledChange, showBubb
 
   const repeat = () => setReplay((value) => value + 1);
 
+  const togglePlayback = () => {
+    if (!voiceEnabled) { onVoiceEnabledChange(true); return; }
+    if (paused) { window.speechSynthesis?.resume(); setPaused(false); }
+    else if (speaking) { window.speechSynthesis?.pause(); setPaused(true); }
+    else repeat();
+  };
+
   const toggleSound = () => {
     onVoiceEnabledChange(!voiceEnabled);
     if (voiceEnabled) {
@@ -338,10 +352,12 @@ export function IxoGuide({ message, voiceEnabled, onVoiceEnabledChange, showBubb
         </div>
         </div>
       </div>
-      {!featured && <button type="button" onClick={toggleSound} aria-label={voiceEnabled ? "Zet de stem van iXo uit" : "Zet de stem van iXo aan"} aria-pressed={voiceEnabled}
-        className="pointer-events-auto absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 border-primary bg-card text-primary shadow-soft transition hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring">
-        {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-      </button>}
+      {!featured && <div className="absolute -bottom-1 right-0 flex gap-1">
+        <AudioButton onClick={togglePlayback} icon={speaking && !paused ? "pause" : "play"}
+          aria-label={speaking && !paused ? "Pauzeer iXo" : "Speel de uitleg van iXo af"} />
+        <AudioButton onClick={toggleSound} icon={voiceEnabled ? "sound" : "muted"}
+          aria-label={voiceEnabled ? "Zet de stem van iXo uit" : "Zet de stem van iXo aan"} aria-pressed={voiceEnabled} />
+      </div>}
     </div>
   );
 }
