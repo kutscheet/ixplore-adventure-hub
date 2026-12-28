@@ -227,13 +227,21 @@ function Header({ idx, step, onJump, onRestart }: { idx: number; step: Step; onJ
     <header className="sticky top-0 z-30 bg-primary text-primary-foreground">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 lg:gap-4">
         <Logo className="h-7 shrink-0" />
-        <nav className="hidden min-w-0 flex-1 justify-center gap-0.5 md:flex lg:gap-1">
-          {STEPS.slice(1).map((st, i) => (
-            <button key={st} onClick={() => onJump(st)}
-              className={`whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold transition min-[1100px]:px-3 min-[1100px]:text-sm ${st === step ? "bg-ix-yellow text-ix-purple-deep" : i + 1 < idx ? "hover:bg-primary-foreground/15" : "opacity-60"}`}>
-              {LABELS[st]}
-            </button>
-          ))}
+        <nav aria-label="Jouw ontdekkingsroute" className="hidden min-w-0 flex-1 md:block">
+          <ol className="flex items-start">
+            {STEPS.slice(1).map((st, i) => (
+              <li key={st} className="relative min-w-0 flex-1">
+                {i < STEPS.length - 2 && <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-3 h-0.5 w-full ${i + 1 < idx ? "bg-ix-yellow" : "bg-primary-foreground/25"}`} />}
+                <button onClick={() => onJump(st)} aria-current={st === step ? "step" : undefined}
+                  className={`relative flex w-full flex-col items-center gap-1 rounded-lg py-0.5 text-[clamp(0.6rem,0.9vw,0.875rem)] font-semibold transition hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ix-yellow ${st === step ? "text-ix-yellow" : i + 1 < idx ? "text-primary-foreground" : "text-primary-foreground/60"}`}>
+                  <span aria-hidden="true" className={`flex h-6 w-6 items-center justify-center rounded-full border-2 text-xs ${st === step ? "border-ix-yellow bg-ix-yellow text-ix-purple-deep ring-4 ring-ix-yellow/20" : i + 1 < idx ? "border-ix-yellow bg-ix-yellow text-ix-purple-deep" : "border-primary-foreground/40 bg-primary"}`}>
+                    {i + 1 < idx ? "✓" : i + 1}
+                  </span>
+                  <span className="whitespace-nowrap">{LABELS[st]}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
         </nav>
         <span className="ml-auto text-sm font-semibold md:hidden">{LABELS[step]} · {idx}/{STEPS.length - 1}</span>
         <button onClick={onRestart} className="shrink-0 whitespace-nowrap rounded-full border-2 border-primary-foreground px-4 py-1.5 text-sm font-semibold hover:bg-primary-foreground hover:text-primary">↺ Opnieuw</button>
