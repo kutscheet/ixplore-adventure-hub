@@ -8,7 +8,6 @@ import {
 } from "@/lib/experience";
 import { Viewer360 } from "@/components/ix/Viewer360";
 import logo from "@/assets/ixplore-logo.png.asset.json";
-import etalage from "@/assets/ixperium-etalage-pano.jpg.asset.json";
 import etalageSky from "@/assets/ixperium-etalage-sky.jpg.asset.json";
 import type { Lab } from "@/lib/experience";
 import { AudioGuide } from "@/components/ix/AudioGuide";
@@ -452,32 +451,11 @@ function StarField() {
 /* ---------- Route ---------- */
 const BG: Record<string, string> = { "ix-purple": "bg-ix-purple text-primary-foreground", "ix-pink": "bg-ix-pink text-ix-purple-deep", "ix-yellow": "bg-ix-yellow text-ix-purple-deep", "ix-cyan": "bg-ix-cyan text-ix-purple-deep" };
 
-const PINS = [22, 44, 60, 80]; // horizontale posities (%) van de route-pins op de etalagefoto
-
 function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () => void; onStart: (l: LabId) => void }) {
   const route = useMemo(() => buildRoute(answers), [answers]);
   const [hover, setHover] = useState(0);
   return (
     <main className="animate-rise flex flex-1 flex-col bg-ix-purple-deep text-primary-foreground">
-      <section className="relative">
-        <div className="overflow-x-auto [scrollbar-width:thin]">
-          <div className="relative aspect-[1920/356] max-h-[42dvh] w-full min-w-[960px] overflow-hidden">
-            <img src={etalage.url} alt="De iXperium-etalage in 360°" className="absolute inset-0 block h-full w-full select-none object-cover" draggable={false} width={1920} height={356} />
-            {route.map(({ lab }, i) => (
-              <button key={lab.id} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => onStart(lab.id)}
-                style={{ left: `${PINS[i]}%` }} className="group absolute top-1/2 -translate-x-1/2 -translate-y-1/2" aria-label={`Start in ${lab.name}`}>
-                <span className={`relative grid h-12 w-12 place-items-center rounded-full border-4 border-primary-foreground font-display text-xl font-bold ${BG[lab.color]}`}>
-                  <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-primary-foreground/50" />
-                  <img src={labIcons[lab.id]} alt="" aria-hidden className="h-full w-full object-contain" />
-                </span>
-                <span className="mt-2 block whitespace-nowrap rounded-md bg-ix-purple-deep/85 px-2 py-1 text-sm font-semibold">{lab.name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ix-purple-deep to-transparent" />
-      </section>
-
       <section className="ixo-lane mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 py-8">
         <p className="font-display text-lg text-ix-cyan">Speciaal voor {answers.company}</p>
         <h1 className="text-4xl font-bold sm:text-5xl">Jouw ontdekkingsroute</h1>

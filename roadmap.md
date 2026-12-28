@@ -49,3 +49,5 @@
 - [x] Gelijke audiobediening en afspelen/pauzeren controleren.
 
 - [x] Alleen de gele rondkijkbalk boven de routepanorama verwijderen en controleren.
+
+- [x] De panorama op de routepagina verwijderen en de pagina controleren.
