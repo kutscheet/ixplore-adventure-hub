@@ -25,16 +25,15 @@ describe("Startscherm", () => {
     expect(onStart).toHaveBeenCalledTimes(1);
   });
 
-  it("wisselt elke 15 seconden van quote en kan pauzeren", () => {
+  it("wisselt elke 15 seconden van quote zonder pauzeknop", () => {
     vi.useFakeTimers();
     try {
       render(<Welcome onStart={vi.fn()} onTour={vi.fn()} />);
+      expect(screen.queryByRole("button", { name: /wisselende teksten|teksten wisselen/i })).toBeNull();
       act(() => { vi.advanceTimersByTime(15000); });
       expect(screen.getByText("Technologie wordt pas waardevol")).toBeInTheDocument();
-      fireEvent.click(screen.getByRole("button", { name: "Pauzeer wisselende teksten" }));
-      act(() => { vi.advanceTimersByTime(30000); });
-      expect(screen.getByText("Technologie wordt pas waardevol")).toBeInTheDocument();
-      expect(screen.queryByText("Van nieuwsgierig naar concreet:")).toBeNull();
+      act(() => { vi.advanceTimersByTime(15000); });
+      expect(screen.getByText("Van nieuwsgierig naar concreet:")).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }

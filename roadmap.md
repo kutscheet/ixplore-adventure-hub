@@ -52,4 +52,4 @@
 
 - [x] De panorama op de routepagina verwijderen en de pagina controleren.
 
-- [x] Vijf quotes op het beginscherm elke 15 seconden laten wisselen, met pauzeknop en ondersteuning voor verminderde beweging.
+- [x] Vijf quotes op het beginscherm elke 15 seconden laten wisselen, zonder pauzeknop en met ondersteuning voor verminderde beweging.

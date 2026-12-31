@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import { AudioButton } from "@/components/ix/AudioButton";
 import { hotspotIcon, labIcons, technologyIcons } from "@/lib/experience-icons";
 import {
@@ -145,18 +144,18 @@ const WELCOME_QUOTES = [
 
 export function Welcome({ onStart, onTour }: { onStart: () => void; onTour: () => void }) {
   const [quoteIndex, setQuoteIndex] = useState(0);
-  const [quotesPlaying, setQuotesPlaying] = useState(false);
+  const [rotateQuotes, setRotateQuotes] = useState(false);
   const quote = WELCOME_QUOTES[quoteIndex] ?? WELCOME_QUOTES[0]!;
 
   useEffect(() => {
-    setQuotesPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setRotateQuotes(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
   useEffect(() => {
-    if (!quotesPlaying) return;
+    if (!rotateQuotes) return;
     const timer = window.setInterval(() => setQuoteIndex((index) => (index + 1) % WELCOME_QUOTES.length), 15000);
     return () => window.clearInterval(timer);
-  }, [quotesPlaying]);
+  }, [rotateQuotes]);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-primary text-primary-foreground">
@@ -173,11 +172,6 @@ export function Welcome({ onStart, onTour }: { onStart: () => void; onTour: () =
               <span className="mt-2 block text-ix-yellow">{quote.accent}</span>
             </span>
           </h1>
-          <button type="button" onClick={() => setQuotesPlaying((playing) => !playing)}
-            className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary-foreground/40 px-3 py-1.5 text-xs font-semibold transition hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ix-yellow">
-            {quotesPlaying ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-            {quotesPlaying ? "Pauzeer wisselende teksten" : "Laat teksten wisselen"}
-          </button>
           <p className="mt-[clamp(1rem,3.5vh,2rem)] max-w-xl text-lg opacity-90 sm:text-xl">
             Beantwoord vier korte vragen. Daarna stap je in onze labs en zie je per technologie wat het voor jouw bedrijf betekent.
           </p>
