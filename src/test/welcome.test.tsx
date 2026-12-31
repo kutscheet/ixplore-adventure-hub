@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { GuideSetup, Welcome } from "@/routes/index";
@@ -23,6 +23,21 @@ describe("Startscherm", () => {
     render(<Welcome onStart={onStart} onTour={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Start mijn ontdekking →" }));
     expect(onStart).toHaveBeenCalledTimes(1);
+  });
+
+  it("wisselt elke 15 seconden van quote en kan pauzeren", () => {
+    vi.useFakeTimers();
+    try {
+      render(<Welcome onStart={vi.fn()} onTour={vi.fn()} />);
+      act(() => { vi.advanceTimersByTime(15000); });
+      expect(screen.getByText("Technologie wordt pas waardevol")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Pauzeer wisselende teksten" }));
+      act(() => { vi.advanceTimersByTime(30000); });
+      expect(screen.getByText("Technologie wordt pas waardevol")).toBeInTheDocument();
+      expect(screen.queryByText("Van nieuwsgierig naar concreet:")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
