@@ -176,9 +176,18 @@
 @utility animate-float { animation: float-y 6s ease-in-out infinite; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
 @utility animate-rise { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes welcome-quote-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.welcome-quote { animation: welcome-quote-in .6s ease both; }
-@media (prefers-reduced-motion: reduce) { .welcome-quote { animation: none; } }
+/* Quotevlakken rollen als één 3D-kubus; de knoppen blijven buiten de beweging. */
+.welcome-cube-scene { --cube-height: 5.2em; --cube-depth: 2.6em; height: var(--cube-height); perspective: 1400px; }
+.welcome-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: translateZ(calc(-1 * var(--cube-depth))); animation: welcome-cube-turn 1.25s cubic-bezier(.22,.7,.25,1) both; }
+.welcome-cube-first { animation: none; }
+.welcome-cube-face { position: absolute; inset: 0; display: flex; align-items: center; margin: 0; padding: .2em .16em; background: var(--primary); border: 1px solid color-mix(in srgb, var(--primary-foreground) 18%, transparent); border-radius: .12em; backface-visibility: hidden; box-shadow: 0 .08em .25em rgb(0 0 0 / .12); }
+.welcome-cube-front { transform: translateZ(var(--cube-depth)); }
+.welcome-cube-top { transform: rotateX(90deg) translateZ(var(--cube-depth)); }
+.welcome-cube-back { transform: rotateX(180deg) translateZ(var(--cube-depth)); }
+.welcome-cube-bottom { transform: rotateX(-90deg) translateZ(var(--cube-depth)); }
+@keyframes welcome-cube-turn { from { transform: translateZ(calc(-1 * var(--cube-depth))) rotateX(-90deg); } to { transform: translateZ(calc(-1 * var(--cube-depth))) rotateX(0deg); } }
+@media (min-width: 768px) { .welcome-cube-scene { --cube-height: 4.1em; --cube-depth: 2.05em; } }
+@media (prefers-reduced-motion: reduce) { .welcome-cube { animation: none; } }
 
 /* Vraag 4: één vaste baan; de tegenrotatie houdt iconen en tekst rechtop. */
 @keyframes planet-orbit-spin { to { transform: rotate(360deg); } }

@@ -145,7 +145,8 @@ const WELCOME_QUOTES = [
 export function Welcome({ onStart, onTour }: { onStart: () => void; onTour: () => void }) {
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [rotateQuotes, setRotateQuotes] = useState(false);
-  const quote = WELCOME_QUOTES[quoteIndex] ?? WELCOME_QUOTES[0]!;
+  const quote = WELCOME_QUOTES[quoteIndex % WELCOME_QUOTES.length] ?? WELCOME_QUOTES[0]!;
+  const previousQuote = WELCOME_QUOTES[(quoteIndex + WELCOME_QUOTES.length - 1) % WELCOME_QUOTES.length]!;
 
   useEffect(() => {
     setRotateQuotes(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -153,7 +154,7 @@ export function Welcome({ onStart, onTour }: { onStart: () => void; onTour: () =
 
   useEffect(() => {
     if (!rotateQuotes) return;
-    const timer = window.setInterval(() => setQuoteIndex((index) => (index + 1) % WELCOME_QUOTES.length), 15000);
+    const timer = window.setInterval(() => setQuoteIndex((index) => index + 1), 15000);
     return () => window.clearInterval(timer);
   }, [rotateQuotes]);
 
@@ -166,12 +167,18 @@ export function Welcome({ onStart, onTour }: { onStart: () => void; onTour: () =
         <Logo className="h-10 self-start sm:h-12" />
         <div className="max-w-3xl animate-rise py-[clamp(1rem,6vh,4rem)]">
           <p className="mb-4 inline-block rounded-full bg-ix-yellow px-4 py-1 font-display text-ix-purple-deep">iXplore · 360° innovatiereis</p>
-          <h1 className="min-h-[2.1em] text-5xl font-bold leading-[0.95] md:text-[clamp(2.5rem,min(6.6vw,9.5vh),6rem)]">
-            <span key={quoteIndex} className="welcome-quote block">
-              {quote.lead}
-              <span className="mt-2 block text-ix-yellow">{quote.accent}</span>
-            </span>
-          </h1>
+          <div className="welcome-cube-scene text-[clamp(2rem,5.3vw,3rem)] font-bold leading-[0.95] md:text-[clamp(2.5rem,min(6.6vw,9.5vh),6rem)]">
+            <div key={quoteIndex} className={`welcome-cube ${quoteIndex === 0 ? "welcome-cube-first" : ""}`}>
+              <h1 className="welcome-cube-face welcome-cube-front">
+                <span>{quote.lead}<span className="mt-2 block text-ix-yellow">{quote.accent}</span></span>
+              </h1>
+              <div aria-hidden="true" className="welcome-cube-face welcome-cube-top">
+                <span>{previousQuote.lead}<span className="mt-2 block text-ix-yellow">{previousQuote.accent}</span></span>
+              </div>
+              <div aria-hidden="true" className="welcome-cube-face welcome-cube-back" />
+              <div aria-hidden="true" className="welcome-cube-face welcome-cube-bottom" />
+            </div>
+          </div>
           <p className="mt-[clamp(1rem,3.5vh,2rem)] max-w-xl text-lg opacity-90 sm:text-xl">
             Beantwoord vier korte vragen. Daarna stap je in onze labs en zie je per technologie wat het voor jouw bedrijf betekent.
           </p>
