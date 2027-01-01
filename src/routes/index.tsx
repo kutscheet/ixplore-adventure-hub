@@ -288,23 +288,17 @@ function QuestionShell({ n, title, sub, children, onBack, onNext, canNext, nextL
   n: number; title: string; sub: string; children: React.ReactNode; onBack: () => void; onNext: () => void; canNext: boolean; nextLabel?: string;
 }) {
   const colors = ["bg-ix-cyan", "bg-ix-yellow", "bg-ix-pink", "bg-ix-cyan"];
-  // Lange vragen krijgen een kleinere kop, zodat vraag, antwoord en knoppen samen in beeld passen.
-  const size = title.length > 110
-    ? "md:text-[clamp(1.5rem,min(2.6vw,4.2vh),2.25rem)]"
-    : title.length > 45
-      ? "md:text-[clamp(1.625rem,min(3.2vw,5vh),2.875rem)]"
-      : "md:text-[clamp(1.875rem,min(4.2vw,6.5vh),3.75rem)]";
   return (
-    <main className="ixo-lane mx-auto w-full max-w-5xl animate-rise px-6 py-[clamp(1.25rem,6vh,4rem)] [--ixo-lane-max:64rem]">
-      <div className="mb-[clamp(1.25rem,4.5vh,2.5rem)] flex items-start gap-5">
-        <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-xl font-display text-3xl font-bold text-ix-purple-deep ${colors[n - 1]}`}>{n}</div>
-        <div>
-          <h1 className={`text-3xl font-bold leading-tight ${size}`}>{title}</h1>
-          <p className="mt-2 text-lg text-muted-foreground">{sub}</p>
+    <main className="ixo-lane mx-auto grid min-w-0 w-full max-w-5xl animate-rise overflow-x-clip grid-cols-1 gap-[clamp(1.25rem,3vh,2rem)] px-6 py-[clamp(1.25rem,6vh,4rem)] [--ixo-lane-max:64rem]">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-5">
+        <div className={`grid h-12 w-12 place-items-center rounded-xl font-display text-2xl font-bold text-ix-purple-deep ${colors[n - 1]}`}>{n}</div>
+        <div className="min-w-0">
+          <h1 className="text-[clamp(1.25rem,min(2.5vw,3.5vh),1.875rem)] font-bold leading-snug">{title}</h1>
+          <p className="mt-2 text-base leading-relaxed text-muted-foreground">{sub}</p>
         </div>
       </div>
-      {children}
-      <div className="mt-[clamp(1.25rem,4.5vh,2.5rem)] flex justify-between">
+      <div className="min-w-0">{children}</div>
+      <div className="grid grid-cols-[auto_auto] items-center justify-between gap-3">
         <button onClick={onBack} className="rounded-full px-6 py-3 font-semibold hover:bg-muted">← Terug</button>
         <button disabled={!canNext} onClick={onNext} className="rounded-full bg-primary px-8 py-4 font-display text-xl text-primary-foreground shadow-pop transition enabled:hover:-translate-y-0.5 disabled:opacity-40">
           {nextLabel} →
